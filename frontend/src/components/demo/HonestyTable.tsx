@@ -64,7 +64,7 @@ export function HonestyTable() {
     {
       capability: "USSD channel",
       status: "Backend only",
-      details: "the backend endpoint and tests exist but the simulator was removed from the UI",
+      details: "The backend endpoint and tests exist; not exposed in this web preview",
     },
   ];
 
@@ -200,14 +200,11 @@ export function HonestyTable() {
         ))}
       </div>
 
-      {/* How It Works & Affiliation Disclosure */}
+      {/* How It Works */}
       <div style={{ marginTop: 14, paddingTop: 10, borderTop: "1px solid var(--border-subtle)", fontSize: 11.5, color: "var(--text-muted)" }}>
         <div style={{ fontWeight: 700, color: "var(--text-ink)", marginBottom: 3 }}>How it works</div>
-        <p style={{ margin: "2px 0 6px", lineHeight: 1.45 }}>
-          Riders request shared corridor trips by voice or text. Along matches riders into 4-seat pods departing from safe anchor pickup points, secured by simulated double-entry escrow.
-        </p>
-        <p style={{ margin: 0, fontStyle: "italic", fontSize: 11 }}>
-          Along is an independent project. It is not affiliated with or endorsed by WhatsApp or Meta.
+        <p style={{ margin: "2px 0 0", lineHeight: 1.45 }}>
+          Riders request shared rides by text or voice. Along matches riders into 4-seat vehicles departing from safe anchor pickup points with a 4-digit boarding code.
         </p>
       </div>
 

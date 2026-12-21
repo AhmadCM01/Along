@@ -11,7 +11,22 @@ import { pingBackendHealth } from "@/lib/api";
 export default function RidePage() {
   const chat = useAlongChat();
   const trip = useAlongTrip();
-  const [wakingSeconds, setWakingSeconds] = React.useState<number | null>(null);
+  const [isConnecting, setIsConnecting] = React.useState<boolean>(false);
+  const [connectionError, setConnectionError] = React.useState<string | null>(null);
+
+  const runHealthCheck = React.useCallback(async () => {
+    try {
+      const health = await pingBackendHealth();
+      if (health.status === "ok") {
+        setIsConnecting(false);
+        setConnectionError(null);
+        return true;
+      }
+    } catch {
+      // Handled by caller
+    }
+    return false;
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -23,31 +38,25 @@ export default function RidePage() {
       const elapsed = Math.floor((Date.now() - startMs) / 1000);
       if (elapsed > 90) {
         if (intervalId) clearInterval(intervalId);
+        if (mounted) {
+          setIsConnecting(false);
+          setConnectionError("Could not reach Along right now. Tap Retry to reconnect.");
+        }
         return;
       }
-      try {
-        const health = await pingBackendHealth();
-        if (!mounted) return;
-        if (health.status === "ok") {
-          setWakingSeconds(null);
-          if (intervalId) clearInterval(intervalId);
-          if (timerId) clearTimeout(timerId);
-          return;
-        }
-      } catch {
-        // Continue retrying
-      }
-
-      const realSec = Math.max(1, Math.floor((Date.now() - startMs) / 1000));
-      if (mounted) {
-        setWakingSeconds(realSec);
+      const ok = await runHealthCheck();
+      if (!mounted) return;
+      if (ok) {
+        if (intervalId) clearInterval(intervalId);
+        if (timerId) clearTimeout(timerId);
+        return;
       }
     };
 
-    // If healthz takes longer than 1.5s, display neutral waking line
+    // If healthz takes longer than 1.5s, show a quiet connecting line
     timerId = setTimeout(() => {
       if (mounted) {
-        setWakingSeconds(Math.max(1, Math.floor((Date.now() - startMs) / 1000)));
+        setIsConnecting(true);
       }
     }, 1500);
 
@@ -59,7 +68,7 @@ export default function RidePage() {
       if (timerId) clearTimeout(timerId);
       if (intervalId) clearInterval(intervalId);
     };
-  }, []);
+  }, [runHealthCheck]);
 
   // Sync chat quote to global AlongTripContext
   useEffect(() => {
@@ -109,10 +118,10 @@ export default function RidePage() {
         overflow: "hidden",
       }}
     >
-      {/* Top Journey Navigation & AI X-Ray Drawer Trigger */}
+      {/* Top Journey Navigation */}
       <Header activeShareToken={shareToken} />
 
-      {wakingSeconds !== null && (
+      {isConnecting && !connectionError && (
         <div
           style={{
             background: "var(--bg-paper)",
@@ -124,7 +133,7 @@ export default function RidePage() {
             borderBottom: "1px solid var(--border-subtle)",
           }}
         >
-          Waking the demo server... {wakingSeconds}s
+          Connecting to Along...
         </div>
       )}
 
@@ -167,14 +176,24 @@ export default function RidePage() {
           }}
           isProcessing={chat.isLoading}
           elapsedSeconds={chat.elapsedSeconds}
-          errorMessage={chat.errorMessage}
-          onRetry={() => chat.retryLastMessage()}
+          errorMessage={chat.errorMessage || connectionError}
+          onRetry={async () => {
+            setConnectionError(null);
+            setIsConnecting(true);
+            const ok = await runHealthCheck();
+            setIsConnecting(false);
+            if (!ok) {
+              setConnectionError("Could not reach Along right now. Tap Retry to reconnect.");
+              return;
+            }
+            await chat.retryLastMessage();
+          }}
           fallbackBanner={null}
-          isOfflineSample={chat.isOfflineReplay}
+          isOfflineSample={false}
         />
       </main>
 
-      {/* Footer Disclaimer */}
+      {/* Footer */}
       <footer
         className="ride-desktop-footer"
         style={{
@@ -187,7 +206,7 @@ export default function RidePage() {
           zIndex: 10,
         }}
       >
-        Along interactive web prototype for Abuja corridor transit. Independent project, not affiliated with WhatsApp or Meta.
+        Along | Shared rides for Abuja
       </footer>
 
       {/* Mobile Bottom Navigation */}

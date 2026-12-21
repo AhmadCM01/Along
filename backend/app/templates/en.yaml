@@ -1,6 +1,6 @@
 welcome_help: |
-  Good day! I am your *Along Abuja Corridor Coordinator*.
-  Just tell me where you are standing and where you are heading in English, Pidgin, or Hausa (text or voice note), and I will match you to a safe anchor pickup right away.
+  Good day! I am *Along*, your Abuja shared ride assistant.
+  Just tell me where you are standing and where you are heading in English, Pidgin, or Hausa, and I will match you to a safe anchor pickup right away.
 
 ask_origin: |
   I see where you are heading! Which Abuja junction or landmark are you standing at right now so I can direct you to the nearest safe anchor pickup point? (e.g., *Dutse First Gate*, *Sokale Roundabout*, *Lugbe Police Signboard*, or *Orange Market Mararaba*)
@@ -29,7 +29,7 @@ quote_ready: |
   *Along Corridor Quote ({corridor_id})*
 
 pooling_started: |
-  Your seat is locked in atomic escrow ({current_seats}/4 seats filled)! Head to the *{anchor_name}* safe anchor pickup and show Boarding Code *{boarding_otp}* on your boarding pass below to your driver.
+  Your seat is reserved ({current_seats}/4 seats filled)! Head to the *{anchor_name}* safe anchor pickup and show Boarding Code *{boarding_otp}* on your boarding pass below to your driver.
 
 pod_matched: |
   *Pod `{pod_code}` Matched!*

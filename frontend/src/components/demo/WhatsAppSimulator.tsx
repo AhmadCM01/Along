@@ -449,7 +449,7 @@ export function WhatsAppSimulator({
         overflow: "hidden",
         boxShadow: "var(--shadow-soft)",
       }}
-      aria-label="WhatsApp Desktop and Mobile Interface"
+      aria-label="Along Ride Chat"
     >
       {/* =====================================================================
           LEFT SIDEBAR: Authentic WhatsApp Web Desktop Sidebar (Hidden on Mobile)
@@ -483,19 +483,6 @@ export function WhatsAppSimulator({
           <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
             <span style={{ fontSize: 18, fontWeight: 800, color: "var(--text-ink)" }}>
               Chats
-            </span>
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                padding: "2px 8px",
-                borderRadius: 999,
-                background: "rgba(37, 211, 102, 0.14)",
-                color: "var(--brand-primary)",
-                whiteSpace: "nowrap",
-              }}
-            >
-              WhatsApp-style demo chat
             </span>
           </div>
 
@@ -556,20 +543,7 @@ export function WhatsAppSimulator({
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
                 <span style={{ fontSize: 14, fontWeight: 700, color: "var(--text-ink)" }}>
-                  Along Transit Bot
-                </span>
-                <span
-                  style={{
-                    fontSize: 10,
-                    fontWeight: 700,
-                    padding: "1px 5px",
-                    borderRadius: 4,
-                    background: "var(--bg-paper)",
-                    color: "var(--text-muted)",
-                    border: "1px solid var(--border-subtle)",
-                  }}
-                >
-                  Demo
+                  Along
                 </span>
               </div>
               <span style={{ fontSize: 11, color: "var(--brand-primary)", fontWeight: 600 }}>
@@ -592,23 +566,22 @@ export function WhatsAppSimulator({
                 ? "typing..."
                 : lastMsg
                 ? lastMsg.text.replace(/\*/g, "")
-                : "Record a live voice note or type your Abuja destination"}
+                : "Type where you are heading in Abuja"}
             </div>
           </div>
         </div>
 
-        {/* 1-Tap Quick Demo Scenarios in Sidebar */}
+        {/* 1-Tap Quick Routes in Sidebar */}
         <div
           style={{
             padding: "12px 14px 6px",
-            fontSize: 11,
+            fontSize: 11.5,
             fontWeight: 700,
-            textTransform: "uppercase",
-            letterSpacing: "0.05em",
+            letterSpacing: "0.02em",
             color: "var(--text-muted)",
           }}
         >
-          Instant Test Prompts (Click to Send)
+          Quick routes to try
         </div>
 
         <div
@@ -698,7 +671,7 @@ export function WhatsAppSimulator({
           ))}
         </div>
 
-        {/* How It Works & Affiliation Disclosure */}
+        {/* How It Works */}
         <div
           style={{
             padding: "10px 14px",
@@ -711,11 +684,8 @@ export function WhatsAppSimulator({
           <div style={{ fontWeight: 700, color: "var(--text-ink)", marginBottom: 4 }}>
             How it works
           </div>
-          <div style={{ lineHeight: 1.45, marginBottom: 6 }}>
-            Shared 4-seat commuter transit pods departing from safe anchor pickup points across Abuja corridors.
-          </div>
-          <div style={{ fontSize: 10.5, fontStyle: "italic", color: "var(--text-muted)", lineHeight: 1.35 }}>
-            Along is an independent project. It is not affiliated with or endorsed by WhatsApp or Meta.
+          <div style={{ lineHeight: 1.45 }}>
+            Shared 4-seat rides departing from safe anchor pickup points across Abuja.
           </div>
         </div>
       </aside>
@@ -756,13 +726,13 @@ export function WhatsAppSimulator({
                     whiteSpace: "nowrap",
                   }}
                 >
-                  Along Bot
+                  Along
                 </span>
                 <span
                   style={{
                     fontSize: 10,
                     fontWeight: 700,
-                    padding: "1px 5px",
+                    padding: "1px 6px",
                     borderRadius: 4,
                     background: "var(--bg-paper)",
                     color: "var(--text-muted)",
@@ -770,7 +740,7 @@ export function WhatsAppSimulator({
                     flexShrink: 0,
                   }}
                 >
-                  Demo
+                  Preview
                 </span>
               </div>
               <div
@@ -782,7 +752,7 @@ export function WhatsAppSimulator({
               >
                 {isProcessing
                   ? "typing..."
-                  : "Online · Abuja Corridor Coordinator"}
+                  : "Abuja shared rides"}
               </div>
             </div>
           </div>
@@ -850,13 +820,12 @@ export function WhatsAppSimulator({
           >
             <LockShieldIcon size={13} color="var(--brand-primary)" />
             <span>
-              Messages and voice notes are simulated in this demo. Fares are held in simulated atomic escrow until boarding OTP verification.
+              Preview chat for Abuja shared rides. Fares are fixed upfront and confirmed with a 4-digit boarding code.
             </span>
           </div>
 
-          {/* Offline Sample Banner: shown only if an offline sample message is displayed (never for live rule-based turns) */}
+          {/* Offline Sample Banner: shown only if a sample offline message was actually rendered */}
           {Boolean(
-            isOfflineSample ||
             messages.some((m) => Boolean((m as { isSampleOffline?: boolean }).isSampleOffline))
           ) && (
             <div
@@ -931,11 +900,11 @@ export function WhatsAppSimulator({
                 }}
               >
                 <CorridorNode size={14} variant="pickup" />
-                <span>Along Abuja Corridor Coordinator</span>
+                <span>Along</span>
               </div>
               <div>
-                How far! Tap the <strong>microphone button</strong> below to record a live voice note, or type where you are standing and where you are heading in{" "}
-                <strong>Pidgin, Hausa, or English</strong>. I will match you to a safe anchor pickup right away.
+                Hello! Type where you are and where you are heading in{" "}
+                <strong>English, Pidgin, or Hausa</strong>, or pick a quick route. You will get a fixed fare and a safe anchor pickup point.
               </div>
               <div
                 style={{
@@ -1268,7 +1237,7 @@ export function WhatsAppSimulator({
                 gap: 5,
                 boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
               }}
-              aria-label="Along Transit Bot is typing"
+              aria-label="Along is typing"
             >
               <span className="wa-typing-dot" style={{ animationDelay: "0ms" }} />
               <span className="wa-typing-dot" style={{ animationDelay: "160ms" }} />

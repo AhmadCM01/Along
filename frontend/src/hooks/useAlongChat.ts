@@ -8,7 +8,7 @@ import {
   ResolverScores,
   StageTrace,
   getActivePod,
-  getLiveReplayFile,
+  pingBackendHealth,
   sendDemoChat,
   transcribeAudio,
 } from "@/lib/api";
@@ -130,30 +130,7 @@ export function useAlongChat(initialPhone = "+2348031111111") {
   }, []);
 
   useEffect(() => {
-    let mounted = true;
-    getLiveReplayFile()
-      .then((res) => {
-        if (!mounted) return;
-        if (res.available && res.replay && res.replay.runs.length > 0) {
-          setIsReplayAvailable(true);
-          setReplayDate(res.recorded_at);
-          setReplayRuns(res.replay.runs);
-          setIsOfflineReplay(Boolean(res.isOfflineSample));
-        } else {
-          setIsReplayAvailable(false);
-          setReplayDate(null);
-          setReplayRuns([]);
-          setIsOfflineReplay(false);
-        }
-      })
-      .catch(() => {
-        if (mounted) {
-          setIsReplayAvailable(false);
-        }
-      });
-
     return () => {
-      mounted = false;
       stopTimer();
     };
   }, [stopTimer]);
@@ -370,13 +347,10 @@ export function useAlongChat(initialPhone = "+2348031111111") {
           applyBotResponse(data, trimmed);
           return data;
         } else {
-          const hasSampleDisplayed = trip.persistedMessages.some((m) => Boolean(m.isSampleOffline));
-          const msg = hasSampleDisplayed
-            ? "The live AI server is not answering. You are seeing a sample response, not a live result."
-            : "The live AI server is not answering. Please retry.";
+          const msg = "Could not reach Along right now. Please try again.";
           setErrorMessage(msg);
           setFallback(true);
-          setFallbackBanner(msg);
+          setFallbackBanner(null);
           return null;
         }
       } finally {
@@ -448,13 +422,10 @@ export function useAlongChat(initialPhone = "+2348031111111") {
           setFallbackBanner(null);
           applyBotResponse(chatRes, transcript);
         } else {
-          const hasSampleDisplayed = trip.persistedMessages.some((m) => Boolean(m.isSampleOffline));
-          const msg = hasSampleDisplayed
-            ? "The live AI server is not answering. You are seeing a sample response, not a live result."
-            : "The live AI server is not answering. Please retry.";
+          const msg = "Could not reach Along right now. Please try again.";
           setErrorMessage(msg);
           setFallback(true);
-          setFallbackBanner(msg);
+          setFallbackBanner(null);
         }
         return asrRes;
       } catch (err) {
@@ -591,10 +562,21 @@ export function useAlongChat(initialPhone = "+2348031111111") {
     }
   }, [phone, trip]);
 
-  const retryLastMessage = useCallback(() => {
+  const retryLastMessage = useCallback(async () => {
+    setErrorMessage(null);
+    setFallbackBanner(null);
     if (lastUserMessage) {
+      setIsOfflineReplay(false);
       return sendMessage(lastUserMessage);
     }
+    const health = await pingBackendHealth();
+    if (health.status === "ok") {
+      setIsOfflineReplay(false);
+      setFallback(false);
+      setErrorMessage(null);
+      return null;
+    }
+    setErrorMessage("Could not reach Along right now. Please try again.");
     return null;
   }, [lastUserMessage, sendMessage]);
 

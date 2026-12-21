@@ -227,21 +227,6 @@ async def list_demo_replays() -> dict[str, Any]:
     return {"count": len(RECORDED_REPLAYS), "replays": list(RECORDED_REPLAYS.values())}
 
 
-@router.get("/replay/{replay_id}")
-async def get_demo_replay(replay_id: str) -> dict[str, Any]:
-    """Return a single sample trace labeled 'Sample trace (illustrative, not a live run)'."""
-    replay = RECORDED_REPLAYS.get(replay_id)
-    if replay:
-        return replay
-    return {
-        "id": replay_id,
-        "label": "Sample trace (illustrative, not a live run)",
-        "is_live": False,
-        "error": "Replay fixture not found, returning standard sample",
-        "trace": list(RECORDED_REPLAYS.values())[0],
-    }
-
-
 @router.get("/replay/live")
 async def get_live_replay() -> dict[str, Any]:
     """Return real traces recorded from live runs, or indicate unavailable if file does not exist."""
@@ -263,6 +248,21 @@ async def get_live_replay() -> dict[str, Any]:
             "available": False,
             "error": str(exc),
         }
+
+
+@router.get("/replay/{replay_id}")
+async def get_demo_replay(replay_id: str) -> dict[str, Any]:
+    """Return a single sample trace labeled 'Sample trace (illustrative, not a live run)'."""
+    replay = RECORDED_REPLAYS.get(replay_id)
+    if replay:
+        return replay
+    return {
+        "id": replay_id,
+        "label": "Sample trace (illustrative, not a live run)",
+        "is_live": False,
+        "error": "Replay fixture not found, returning standard sample",
+        "trace": list(RECORDED_REPLAYS.values())[0],
+    }
 
 
 @router.post("/asr")

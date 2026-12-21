@@ -5,8 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { useAlongTrip } from "@/context/AlongTripContext";
-import { AiTelemetryDrawer } from "@/components/demo/AiTelemetryDrawer";
-import { MultiRiderDrawer } from "@/components/demo/MultiRiderDrawer";
 import { PodNavIcon, SteeringNavIcon, RadarNavIcon } from "@/components/icons/AlongIcons";
 
 export interface HeaderProps {
@@ -21,7 +19,6 @@ export function Header({ activeShareToken }: HeaderProps) {
   const pathname = usePathname();
   const trip = useAlongTrip();
   const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   useEffect(() => {
     try {
@@ -39,10 +36,10 @@ export function Header({ activeShareToken }: HeaderProps) {
     }
   }, []);
 
-  // Close drawers and mobile menu automatically on navigation
+  // Reset any drawer state on route changes
   useEffect(() => {
     trip.setMultiRiderDrawerOpen(false);
-    setMobileMenuOpen(false);
+    trip.setAiDrawerOpen(false);
   }, [pathname]);
 
   const toggleTheme = () => {
@@ -248,73 +245,9 @@ export function Header({ activeShareToken }: HeaderProps) {
                 <span>Live corridor</span>
               </span>
             )}
-
-            {/* Visual separator separating Stepper from Multi-rider lab and AI X-ray */}
-            <div
-              style={{
-                width: 1,
-                height: 18,
-                background: "var(--border-subtle)",
-                margin: "0 4px",
-              }}
-            />
-
-            {/* 4. Multi-rider lab */}
-            <button
-              type="button"
-              onClick={() => trip.setMultiRiderDrawerOpen(!trip.multiRiderDrawerOpen)}
-              style={{
-                padding: "6px 14px",
-                borderRadius: "var(--radius-chip)",
-                fontSize: 13,
-                fontWeight: trip.multiRiderDrawerOpen ? 700 : 600,
-                background: trip.multiRiderDrawerOpen ? "var(--brand-primary)" : "transparent",
-                color: trip.multiRiderDrawerOpen ? "#FFFFFF" : "var(--text-muted)",
-                border: "none",
-                cursor: "pointer",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                transition: "all 150ms ease",
-              }}
-              aria-label="Open multi-rider lab simulator"
-            >
-              <span>Multi-rider lab</span>
-            </button>
-
-            {/* 5. AI X-ray */}
-            <button
-              type="button"
-              onClick={() => trip.setAiDrawerOpen(!trip.aiDrawerOpen)}
-              style={{
-                padding: "6px 14px",
-                borderRadius: "var(--radius-chip)",
-                fontSize: 13,
-                fontWeight: trip.aiDrawerOpen ? 700 : 600,
-                background: trip.aiDrawerOpen ? "var(--brand-primary)" : "transparent",
-                color: trip.aiDrawerOpen ? "#FFFFFF" : "var(--text-muted)",
-                border: "none",
-                cursor: "pointer",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                transition: "all 150ms ease",
-              }}
-              aria-label="Open AI X-ray telemetry"
-            >
-              <span
-                style={{
-                  width: 7,
-                  height: 7,
-                  borderRadius: "50%",
-                  background: trip.aiDrawerOpen ? "#FFFFFF" : "var(--brand-primary)",
-                }}
-              />
-              <span>AI X-ray</span>
-            </button>
           </nav>
 
-          {/* Right Area: Theme Toggle (44px) + Mobile Menu Button */}
+          {/* Right Area: Theme Toggle (44px) */}
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
             {/* Theme Toggle (44px touch target) */}
             <button
@@ -341,157 +274,17 @@ export function Header({ activeShareToken }: HeaderProps) {
             >
               {theme === "light" ? "☾" : "☼"}
             </button>
-
-            {/* Mobile Menu Button (44px, visible <= 767px) */}
-            <button
-              type="button"
-              className="along-mobile-menu-btn"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              style={{
-                width: 44,
-                height: 44,
-                minWidth: 44,
-                minHeight: 44,
-                display: "none",
-                alignItems: "center",
-                justifyContent: "center",
-                background: mobileMenuOpen ? "var(--brand-primary)" : "var(--bg-paper)",
-                border: `1px solid ${mobileMenuOpen ? "var(--brand-primary)" : "var(--border-subtle)"}`,
-                borderRadius: "var(--radius-chip)",
-                color: mobileMenuOpen ? "#FFFFFF" : "var(--text-ink)",
-                fontSize: 18,
-                cursor: "pointer",
-                padding: 0,
-              }}
-              aria-label="Toggle navigation menu"
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? "✕" : "☰"}
-            </button>
           </div>
         </div>
-
-        {/* Mobile Dropdown Menu (<= 767px) */}
-        {mobileMenuOpen && (
-          <div
-            className="along-mobile-dropdown"
-            style={{
-              position: "absolute",
-              top: 56,
-              left: 0,
-              right: 0,
-              background: "var(--bg-surface)",
-              borderBottom: "1px solid var(--border-subtle)",
-              padding: "12px 16px 16px",
-              boxShadow: "var(--shadow-elevated)",
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-              zIndex: 45,
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                trip.setMultiRiderDrawerOpen(true);
-              }}
-              style={{
-                width: "100%",
-                padding: "11px 16px",
-                borderRadius: "var(--radius-chip)",
-                background: "var(--bg-paper)",
-                border: "1px solid var(--border-subtle)",
-                color: "var(--text-ink)",
-                fontSize: 14,
-                fontWeight: 700,
-                textAlign: "left",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
-            >
-              <span>🧪 Multi-rider lab</span>
-              <span style={{ fontSize: 12, color: "var(--text-muted)" }}>Simulate 4 riders →</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                trip.setAiDrawerOpen(true);
-              }}
-              style={{
-                width: "100%",
-                padding: "11px 16px",
-                borderRadius: "var(--radius-chip)",
-                background: "var(--bg-paper)",
-                border: "1px solid var(--border-subtle)",
-                color: "var(--text-ink)",
-                fontSize: 14,
-                fontWeight: 700,
-                textAlign: "left",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
-            >
-              <span>✨ AI X-ray</span>
-              <span style={{ fontSize: 12, color: "var(--text-muted)" }}>Model telemetry →</span>
-            </button>
-
-            <Link
-              href="/ops"
-              onClick={() => setMobileMenuOpen(false)}
-              style={{
-                width: "100%",
-                padding: "11px 16px",
-                borderRadius: "var(--radius-chip)",
-                background: "var(--bg-paper)",
-                border: "1px solid var(--border-subtle)",
-                color: "var(--text-ink)",
-                fontSize: 14,
-                fontWeight: 700,
-                textDecoration: "none",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                boxSizing: "border-box",
-              }}
-            >
-              <span>📊 Operations</span>
-              <span style={{ fontSize: 12, color: "var(--text-muted)" }}>Command center →</span>
-            </Link>
-          </div>
-        )}
 
         <style jsx>{`
           @media (max-width: 767px) {
             .along-desktop-nav {
               display: none !important;
             }
-            .along-mobile-menu-btn {
-              display: inline-flex !important;
-            }
-          }
-          @media (min-width: 768px) {
-            .along-mobile-menu-btn {
-              display: none !important;
-            }
-            .along-mobile-dropdown {
-              display: none !important;
-            }
           }
         `}</style>
       </header>
-
-      {/* Slide-Over AI Telemetry & Honesty Drawer */}
-      <AiTelemetryDrawer />
-
-      {/* Slide-Over Multi-Rider Lab & Conveyor Simulator Drawer */}
-      <MultiRiderDrawer />
     </>
   );
 }

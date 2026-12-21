@@ -308,7 +308,7 @@ export function MultiRiderDrawer() {
         }}
         role="dialog"
         aria-modal="true"
-        aria-label="Multi-Rider Lab Conveyor Simulator"
+        aria-label="Multi-Rider Conveyor Preview"
       >
         {/* Drawer Header */}
         <div
@@ -791,7 +791,7 @@ export function MultiRiderDrawer() {
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5, color: "var(--text-muted)" }}>
-                Simulated Atomic Escrow Captured
+                Simulated Fare Hold Captured
               </span>
               <span style={{ fontSize: 10, fontWeight: 800, color: "var(--brand-primary)" }}>
                 SECURED IN SMART VAULT ✓

@@ -66,6 +66,11 @@ def test_rate_limit_middleware_integration_and_exclusions(monkeypatch: pytest.Mo
         assert h_res.status_code == 200
         assert h_res.json()["status"] == "ok"
 
+    # Active-pod polling is excluded from rate limits so live demos do not hit 429
+    for _ in range(25):
+        pod_res = client.get("/api/v1/drivers/active-pod", headers={"X-Forwarded-For": "203.0.113.50"})
+        assert pod_res.status_code == 200
+
     # Inference requests to /api/v1/ops/overview count toward rate limit
     for _ in range(20):
         res = client.get("/api/v1/ops/overview", headers={"X-Forwarded-For": "203.0.113.50"})

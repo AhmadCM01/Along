@@ -301,7 +301,7 @@ export default function DriverPage() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            {/* Judge shortcut toggle */}
+            {/* Demo shortcut toggle */}
             <label
               style={{
                 display: "inline-flex",
@@ -323,7 +323,7 @@ export default function DriverPage() {
                 onChange={(e) => setRevealCodes(e.target.checked)}
                 style={{ cursor: "pointer", accentColor: "var(--brand-primary)" }}
               />
-              <span>Judge shortcut: reveal codes</span>
+              <span>Demo shortcut: reveal codes</span>
             </label>
 
             <button

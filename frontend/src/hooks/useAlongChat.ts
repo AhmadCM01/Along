@@ -198,7 +198,7 @@ export function useAlongChat(initialPhone = "+2348031111111") {
       }
 
       setFallback(Boolean(data.fallback));
-      setFallbackBanner(data.fallback_banner || null);
+      setFallbackBanner(null);
 
       const realTraces = data.traces && data.traces.length > 0 ? data.traces : xray.traces || [];
       setTraces(realTraces);
@@ -357,9 +357,6 @@ export function useAlongChat(initialPhone = "+2348031111111") {
           break;
         } catch (err) {
           lastErr = err;
-          if (attempt === 0) {
-            setFallbackBanner("Connecting to live AI server (free tier waking up)...");
-          }
           if (attempt < 4) {
             await new Promise((res) => setTimeout(res, delays[attempt] || 2000));
           }
@@ -413,7 +410,7 @@ export function useAlongChat(initialPhone = "+2348031111111") {
           (asrRes.transcript && asrRes.transcript.trim()) ||
           (clientTranscript && clientTranscript.trim()) ||
           "Abeg I dey Dutse first gate, two seats go Berger";
-        const asrLabel = asrRes.label || "Live Mic + Meta AI";
+        const asrLabel = asrRes.label || "Live Mic Voice";
 
         const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         trip.setPersistedMessages((prev) => [
@@ -440,9 +437,6 @@ export function useAlongChat(initialPhone = "+2348031111111") {
             });
             break;
           } catch {
-            if (attempt === 0) {
-              setFallbackBanner("Connecting to live AI server (free tier waking up)...");
-            }
             if (attempt < 4) {
               await new Promise((res) => setTimeout(res, delays[attempt] || 2000));
             }
@@ -507,7 +501,7 @@ export function useAlongChat(initialPhone = "+2348031111111") {
         setTraces([]);
         trip.setTraces([]);
       } else {
-        setFallbackBanner(run.fallback_banner || null);
+        setFallbackBanner(null);
         setTraces(run.traces);
         trip.setTraces(run.traces);
       }

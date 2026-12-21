@@ -65,7 +65,7 @@ Output:
   "safety_passed": true,
   "safety_reason": "benign ride booking request",
   "clarifying_question": null,
-  "conversational_lead": "Sharp boss! Our 4-seat Golf pod dey load inside safe filling station by Dutse First Gate right now, check your fare breakdown below make I lock your 2 seats.",
+  "conversational_lead": "Sharp boss! Our 4-seat Golf pod dey load at the safe anchor pickup by Dutse First Gate right now, check your fare breakdown below make I lock your 2 seats.",
   "has_relational_modifier": false,
   "confidence": 0.97
 }
@@ -122,7 +122,7 @@ Output:
   "safety_passed": true,
   "safety_reason": "benign Hausa destination-first ride booking request",
   "clarifying_question": null,
-  "conversational_lead": "Sannu! Motar mu na jira a gidan mai na Dutse zuwa Wuse yanzu, duba cikakken bayanin a kasa don kulle kujerarka.",
+  "conversational_lead": "Sannu! Motar mu na jira a tashar tsaro ta Dutse zuwa Wuse yanzu, duba cikakken bayanin a kasa don kulle kujerarka.",
   "has_relational_modifier": false,
   "confidence": 0.96
 }

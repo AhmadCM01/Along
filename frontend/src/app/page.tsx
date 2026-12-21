@@ -169,7 +169,7 @@ export default function RidePage() {
           elapsedSeconds={chat.elapsedSeconds}
           errorMessage={chat.errorMessage}
           onRetry={() => chat.retryLastMessage()}
-          fallbackBanner={chat.fallbackBanner}
+          fallbackBanner={null}
           isOfflineSample={chat.isOfflineReplay}
         />
       </main>
@@ -187,7 +187,7 @@ export default function RidePage() {
           zIndex: 10,
         }}
       >
-        Academic prototype for Meta AI Hackathon 2026. Illustrative commuter transit simulation. Along is an independent project and is not affiliated with or endorsed by WhatsApp or Meta.
+        Along interactive web prototype for Abuja corridor transit. Independent project, not affiliated with WhatsApp or Meta.
       </footer>
 
       {/* Mobile Bottom Navigation */}

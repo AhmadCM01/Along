@@ -47,7 +47,7 @@ const CONVEYOR_STAGES: ConveyorStage[] = [
   {
     id: 1,
     label: "1. Board Dutse",
-    location: "Dutse First Gate Forecourt (Km 0)",
+    location: "Dutse First Gate Safe Anchor (Km 0)",
     description: "Rider B books 1 seat to Gwarinpa. Rider C books Seat 2 and Fatima books Seat 3 to Berger. 3/4 seats filled.",
     podFill: "3/4 Seats Secured",
     grossEscrow: 1800,
@@ -830,7 +830,7 @@ export function MultiRiderDrawer() {
             }}
           >
             <strong style={{ color: "var(--brand-primary)" }}>Architecture Stack:</strong>{" "}
-            Topological anchor assignment powered by <strong>Meta FAISS</strong> vector lookup with character n-gram hashing and Jaro-Winkler reranking. Multilingual entity extraction via <strong>Muse Spark Open via Baseten</strong> with Llama 3.2 Vision via NVIDIA NIM fallback. Pod seat states managed atomically via Redis state locks.
+            Topological anchor assignment powered by <strong>FAISS</strong> vector lookup with character n-gram hashing and Jaro-Winkler reranking. Multilingual entity extraction via <strong>Muse Spark Open via Baseten</strong> with Llama 3.2 Vision via NVIDIA NIM fallback. Pod seat states managed atomically via Redis state locks.
           </div>
         </div>
       </aside>

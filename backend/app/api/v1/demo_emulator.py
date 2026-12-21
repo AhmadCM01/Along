@@ -1,4 +1,4 @@
-"""3-Pane Judge Cockpit Emulator & Guided Scenario Engine (app/api/v1/demo_emulator.py).
+"""3-Pane Demo Cockpit Emulator & Guided Scenario Engine (app/api/v1/demo_emulator.py).
 
 Provides:
 - Guided demo scenarios with transparent labeling and fallback flags
@@ -217,7 +217,7 @@ RECORDED_REPLAYS: dict[str, dict[str, Any]] = {
 
 @router.get("/scenarios")
 async def list_demo_scenarios() -> dict[str, Any]:
-    """Return the 5 Guided Judge Scenarios with transparent Demo data badges."""
+    """Return the 5 Guided Demo Scenarios with transparent Demo data badges."""
     return {"count": len(GUIDED_SCENARIOS), "scenarios": GUIDED_SCENARIOS}
 
 
@@ -357,7 +357,7 @@ async def demo_asr_transcribe(request: Request) -> dict[str, Any]:
         "detected_language": res.detected_language,
         "model_used": res.model_used,
         "provider": res.provider,
-        "label": res.label if res.label != "none" else "Meta Muse Spark Voice NLU (meta-models/muse-spark-open-1026)",
+        "label": res.label if res.label != "none" else "Voice NLU (muse-spark-open-1026)",
         "latency_ms": res.latency_ms,
         "fallback": res.fallback,
     }
@@ -365,7 +365,7 @@ async def demo_asr_transcribe(request: Request) -> dict[str, Any]:
 
 @router.post("/chat")
 async def execute_demo_chat_turn(body: DemoChatInput, request: Request) -> dict[str, Any]:
-    """Execute a live conversational turn in the Judge Cockpit with honest fallback flags."""
+    """Execute a live conversational turn in the Demo Cockpit with transparent fallback flags."""
     redis_store = get_webhook_redis_store(request)
 
     # 0. Session reset requested from WhatsApp Simulator

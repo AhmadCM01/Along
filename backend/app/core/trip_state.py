@@ -336,7 +336,7 @@ def derive_pod_stage(
         elapsed = max(0.0, now - float(confirmed_at))
         if elapsed < demo_driver_arrival_seconds:
             return "DRIVER_ON_THE_WAY", "Driver on the way", 0.0
-        return "BOARDING", "Driver arrived at pickup forecourt", 0.0
+        return "BOARDING", "Driver arrived at safe anchor pickup", 0.0
 
     return "WAITING_FOR_DRIVER", "Waiting for driver", 0.0
 

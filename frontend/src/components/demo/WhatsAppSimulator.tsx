@@ -284,7 +284,7 @@ export function WhatsAppSimulator({
   };
 
   /**
-   * Start real microphone recording and send recorded audio directly to backend ASR + Meta AI
+   * Start real microphone recording and send recorded audio directly to backend ASR + NLU
    */
   const startRecording = async () => {
     chunksRef.current = [];
@@ -712,7 +712,7 @@ export function WhatsAppSimulator({
             How it works
           </div>
           <div style={{ lineHeight: 1.45, marginBottom: 6 }}>
-            Shared 4-seat commuter transit pods departing from safe filling-station forecourts across Abuja corridors.
+            Shared 4-seat commuter transit pods departing from safe anchor pickup points across Abuja corridors.
           </div>
           <div style={{ fontSize: 10.5, fontStyle: "italic", color: "var(--text-muted)", lineHeight: 1.35 }}>
             Along is an independent project. It is not affiliated with or endorsed by WhatsApp or Meta.
@@ -854,9 +854,9 @@ export function WhatsAppSimulator({
             </span>
           </div>
 
-          {/* Offline Banner with Retry Button: Show only if user sent a message and it failed after retries, or sample message displayed */}
+          {/* Offline Sample Banner: shown only if an offline sample message is displayed (never for live rule-based turns) */}
           {Boolean(
-            fallbackBanner ||
+            isOfflineSample ||
             messages.some((m) => Boolean((m as { isSampleOffline?: boolean }).isSampleOffline))
           ) && (
             <div
@@ -881,9 +881,7 @@ export function WhatsAppSimulator({
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <span>⚠️</span>
                 <span>
-                  {messages.some((m) => Boolean((m as { isSampleOffline?: boolean }).isSampleOffline))
-                    ? "The live AI server is not answering. You are seeing a sample response, not a live result."
-                    : (fallbackBanner || "The live AI server is not answering. Please retry.")}
+                  The live server is not answering. You are seeing a sample response, not a live result.
                 </span>
               </div>
               {onRetry && (
@@ -937,7 +935,7 @@ export function WhatsAppSimulator({
               </div>
               <div>
                 How far! Tap the <strong>microphone button</strong> below to record a live voice note, or type where you are standing and where you are heading in{" "}
-                <strong>Pidgin, Hausa, or English</strong>. I will match you into a safe filling-station pod right away.
+                <strong>Pidgin, Hausa, or English</strong>. I will match you to a safe anchor pickup right away.
               </div>
               <div
                 style={{
@@ -1039,7 +1037,7 @@ export function WhatsAppSimulator({
                             borderRadius: 6,
                           }}
                         >
-                          {m.quoteData.corridorId} · Safe Forecourt
+                          {m.quoteData.corridorId} · Safe Anchor
                         </span>
                         <DepartureNumeral size="sm" variant="brand">
                           {m.quoteData.totalFare}

@@ -529,7 +529,7 @@ export default function TripTrackerPage({
           <div>
             <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Previous Waypoint</div>
             <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text-ink)", marginTop: 2 }}>
-              {tripData?.previous_waypoint || "Origin anchor forecourt"}
+              {tripData?.previous_waypoint || "Safe anchor pickup"}
             </div>
           </div>
 

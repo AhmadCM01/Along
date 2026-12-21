@@ -1,9 +1,9 @@
 welcome_help: |
   How far boss! Na your *Along Abuja Corridor Coordinator* be this.
-  Just yarn me where you dey stand and where you dey go for Pidgin, Hausa, or English (text or voice note), make I put you inside safe filling-station pod sharp-sharp.
+  Just yarn me where you dey stand and where you dey go for Pidgin, Hausa, or English (text or voice note), make I put you inside safe anchor pickup pod sharp-sharp.
 
 ask_origin: |
-  I hear where you wan drop! Abeg which junction you dey stand right now make our pod pick you inside safe filling station? (like *Dutse First Gate*, *Sokale Roundabout*, *Police Signboard Lugbe*, or *Orange Market Mararaba*)
+  I hear where you wan drop! Abeg which junction you dey stand right now make our pod pick you at the nearest safe anchor pickup? (like *Dutse First Gate*, *Sokale Roundabout*, *Police Signboard Lugbe*, or *Orange Market Mararaba*)
 
 ask_destination: |
   Correct, I see say you dey *{origin_name}*! Abeg which junction you dey drop down the road? (like *Berger Underbridge*, *Oando Katampe*, *Wuse Market*, *Area 1*, or *Federal Secretariat*)
@@ -25,16 +25,16 @@ short_trip_rejected: |
   Oga mi, *{origin_name}* and *{dest_name}* too near each other (under 800m). Along pod na for proper corridor movement pass 800m. Which further junction down the road you wan reach?
 
 quote_ready: |
-  Sharp boss! Our clean 4-seat pod dey load right now inside *{anchor_name}* (safe filling station, zero agbero wahala) heading straight go *{dest_name}* ({savings_pct}% cheaper pass solo drop). Check your fare card below make I lock your seat sharp-sharp!
+  Sharp boss! Our clean 4-seat pod dey load right now at *{anchor_name}* (safe anchor pickup, zero agbero wahala) heading straight go *{dest_name}* ({savings_pct}% cheaper pass solo drop). Check your fare card below make I lock your seat sharp-sharp!
   *Along Corridor Quote ({corridor_id})*
 
 pooling_started: |
-  Twale! Your seat don lock inside escrow ({current_seats}/4 seats ready). Just waka enter *{anchor_name}* forecourt now and show Driver {driver_name} your 4-digit Boarding Code *{boarding_otp}* on the pass below before moto move.
+  Twale! Your seat don lock inside escrow ({current_seats}/4 seats ready). Just waka reach *{anchor_name}* safe anchor pickup now and show Driver {driver_name} your 4-digit Boarding Code *{boarding_otp}* on the pass below before moto move.
 
 pod_matched: |
   *Pod `{pod_code}` Don Set!*
   Driver: *{driver_name}* ({vehicle_desc}, Plate *{plate_number}*)
-  Wait for Safe Anchor: *{anchor_name}* (Inside Filling Station, No Agbero Wahala)
+  Wait for Safe Anchor: *{anchor_name}* (Safe Anchor Pickup, No Agbero Wahala)
   Your Boarding Code (OTP): *{boarding_otp}*
   Follow Live Movement: {share_url}
 

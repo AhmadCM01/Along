@@ -1,9 +1,9 @@
 welcome_help: |
   Good day! I am your *Along Abuja Corridor Coordinator*.
-  Just tell me where you are standing and where you are heading in English, Pidgin, or Hausa (text or voice note), and I will match you to a safe filling-station pod right away.
+  Just tell me where you are standing and where you are heading in English, Pidgin, or Hausa (text or voice note), and I will match you to a safe anchor pickup right away.
 
 ask_origin: |
-  I see where you are heading! Which Abuja junction or landmark are you standing at right now so I can direct you to the nearest safe filling-station bay? (e.g., *Dutse First Gate*, *Sokale Roundabout*, *Lugbe Police Signboard*, or *Orange Market Mararaba*)
+  I see where you are heading! Which Abuja junction or landmark are you standing at right now so I can direct you to the nearest safe anchor pickup point? (e.g., *Dutse First Gate*, *Sokale Roundabout*, *Lugbe Police Signboard*, or *Orange Market Mararaba*)
 
 ask_destination: |
   Got you at *{origin_name}*! Where along the corridor are you dropping off today? (e.g., *Berger Underbridge*, *Oando Katampe*, *Wuse Market*, *Area 1*, or *Federal Secretariat*)
@@ -25,16 +25,16 @@ short_trip_rejected: |
   *{origin_name}* and *{dest_name}* are right next to each other (under 800m). Our Along pods run corridor trips of 800m and above. Which further junction down the road are you heading to?
 
 quote_ready: |
-  Got you! We have a 4-seat corridor pod boarding right now inside the safe forecourt at *{anchor_name}* heading to *{dest_name}* (saving {savings_pct}% vs a solo ride). Review your fare card below and tap confirm to lock your seat!
+  Got you! We have a 4-seat corridor pod boarding right now at the safe anchor pickup at *{anchor_name}* heading to *{dest_name}* (saving {savings_pct}% vs a solo ride). Review your fare card below and tap confirm to lock your seat!
   *Along Corridor Quote ({corridor_id})*
 
 pooling_started: |
-  Your seat is locked in atomic escrow ({current_seats}/4 seats filled)! Step into the *{anchor_name}* forecourt and show Boarding Code *{boarding_otp}* on your boarding pass below to your driver.
+  Your seat is locked in atomic escrow ({current_seats}/4 seats filled)! Head to the *{anchor_name}* safe anchor pickup and show Boarding Code *{boarding_otp}* on your boarding pass below to your driver.
 
 pod_matched: |
   *Pod `{pod_code}` Matched!*
   Driver: *{driver_name}* ({vehicle_desc}, Plate *{plate_number}*)
-  Meet at Safe Anchor: *{anchor_name}* (Private Filling Station Bay, Zero Agbero Touts)
+  Meet at Safe Anchor: *{anchor_name}* (Verified Safe Anchor Pickup, Zero Agbero Touts)
   Boarding Code (OTP): *{boarding_otp}*
   Live Trip Tracker: {share_url}
 

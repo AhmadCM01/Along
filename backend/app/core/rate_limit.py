@@ -1,10 +1,10 @@
-"""In-memory rate limiter protecting hackathon API credits (app/core/rate_limit.py).
+"""In-memory rate limiter protecting API inference credits (app/core/rate_limit.py).
 
 Implements:
 - 20 inference requests per IP per hour.
 - 400 total inference requests per day globally.
 - RFC 9457 Problem Details 429 response when limits are exceeded.
-- Excludes /healthz, /metrics, and CORS OPTIONS.
+- Excludes /healthz, /metrics, CORS OPTIONS, /api/v1/trips/share, and GET /api/v1/drivers/active-pod.
 """
 
 from __future__ import annotations
@@ -88,8 +88,13 @@ async def rate_limit_middleware(request: Request, call_next: Any) -> Any:
         return await call_next(request)
 
     path = request.url.path
-    # Exclude healthz, metrics, OPTIONS, and public trip share endpoint from rate limits
-    if request.method == "OPTIONS" or path in ("/healthz", "/metrics") or path.startswith("/api/v1/trips/share"):
+    # Exclude healthz, metrics, OPTIONS, public trip share, and active-pod read polling from rate limits
+    if (
+        request.method == "OPTIONS"
+        or path in ("/healthz", "/metrics")
+        or path.startswith("/api/v1/trips/share")
+        or (request.method == "GET" and path == "/api/v1/drivers/active-pod")
+    ):
         return await call_next(request)
 
     limiter = get_rate_limiter()

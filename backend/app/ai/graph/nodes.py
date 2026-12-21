@@ -105,7 +105,7 @@ async def execute_conversation_turn(
         state.last_reply_text = render_template("sos_triggered", state.locale)
         xray["next_stage"] = state.stage
         xray["fallback"] = any_fallback or rule_guard.fallback
-        xray["fallback_banner"] = "Fallback mode: no Meta model used for part of this request" if (any_fallback or rule_guard.fallback) else None
+        xray["fallback_banner"] = None
         xray["total_turn_ms"] = round((time.perf_counter() - turn_start) * 1000.0, 2)
         state.xray_trace = xray
         return state
@@ -128,7 +128,7 @@ async def execute_conversation_turn(
         state.last_reply_text = render_template("blocked_message", state.locale)
         xray["next_stage"] = state.stage
         xray["fallback"] = any_fallback or rule_guard.fallback
-        xray["fallback_banner"] = "Fallback mode: no Meta model used for part of this request" if (any_fallback or rule_guard.fallback) else None
+        xray["fallback_banner"] = None
         xray["total_turn_ms"] = round((time.perf_counter() - turn_start) * 1000.0, 2)
         state.xray_trace = xray
         return state
@@ -232,7 +232,7 @@ async def execute_conversation_turn(
         state.last_reply_text = render_template("blocked_message", state.locale)
         xray["next_stage"] = state.stage
         xray["fallback"] = any_fallback or ext_fallback
-        xray["fallback_banner"] = "Fallback mode: no Meta model used for part of this request" if (any_fallback or ext_fallback) else None
+        xray["fallback_banner"] = None
         xray["total_turn_ms"] = round((time.perf_counter() - turn_start) * 1000.0, 2)
         state.xray_trace = xray
         return state
@@ -651,7 +651,7 @@ async def execute_conversation_turn(
 
     xray["next_stage"] = state.stage
     xray["fallback"] = any_fallback
-    xray["fallback_banner"] = "Fallback mode: no Meta model used for part of this request" if any_fallback else None
+    xray["fallback_banner"] = None
     xray["total_turn_ms"] = round((time.perf_counter() - turn_start) * 1000.0, 2)
     state.xray_trace = xray
 

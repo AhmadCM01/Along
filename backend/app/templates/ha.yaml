@@ -27,16 +27,16 @@ short_trip_rejected: |
   Tsakanin *{origin_name}* da *{dest_name}* bai kai mita 800 ba. Zabi wani wurin sauka na gaba a kan hanyar.
 
 quote_ready: |
-  Toh madalla! Motar mu mai kujera 4 na daukar fasinja yanzu a gidan mai na *{anchor_name}* zuwa *{dest_name}* (ragin {savings_pct}% fiye da drop). Duba katin farashin a kasa sai ka danna confirm don kulle kujerarka!
+  Toh madalla! Motar mu mai kujera 4 na daukar fasinja yanzu a tashar tsaro ta *{anchor_name}* zuwa *{dest_name}* (ragin {savings_pct}% fiye da drop). Duba katin farashin a kasa sai ka danna confirm don kulle kujerarka!
   *Farashin Tafiyar Along ({corridor_id})*
 
 pooling_started: |
-  Alhamdulillah, an kulle kujerarka a Escrow ({current_seats}/4 sun cika)! Shiga harabar *{anchor_name}* yanzu ka nuna wa direba {driver_name} Lambar Shiga Mota *{boarding_otp}* da ke kan katin shiga a kasa.
+  Alhamdulillah, an kulle kujerarka a Escrow ({current_seats}/4 sun cika)! Fito zuwa tashar tsaro ta *{anchor_name}* yanzu ka nuna wa direba {driver_name} Lambar Shiga Mota *{boarding_otp}* da ke kan katin shiga a kasa.
 
 pod_matched: |
   *An Samu Motar Pod `{pod_code}`!*
   Direba: *{driver_name}* ({vehicle_desc}, Lambar Mota *{plate_number}*)
-  Wurin Haduwa: *{anchor_name}* (Gidan Mai Mai Tsaro, Babu Matsalar Agbero)
+  Wurin Haduwa: *{anchor_name}* (Tashar Tsaro, Babu Matsalar Agbero)
   Lambar Shiga Mota (OTP): *{boarding_otp}*
   Bibiyar Tafiya Kai Tsaye: {share_url}
 

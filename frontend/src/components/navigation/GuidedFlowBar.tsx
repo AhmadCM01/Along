@@ -42,7 +42,7 @@ export function GuidedFlowBar() {
             borderRadius: 6,
           }}
         >
-          Hackathon Demo Tour
+          Interactive Demo Tour
         </span>
         <span style={{ fontSize: 13, fontWeight: 700, color: "var(--text-ink)" }}>
           Test Rider & Driver Experience

@@ -199,7 +199,7 @@ async def transcribe_voice_note(
                         detected_language=detect_language(clean_text),
                         model_used=effective_meta_model,
                         provider="baseten_meta_ai",
-                        label=f"Meta Muse Spark Voice NLU ({effective_meta_model})",
+                        label=f"Voice NLU ({effective_meta_model})",
                         latency_ms=latency_ms,
                         fallback=False,
                     )
@@ -219,7 +219,7 @@ async def transcribe_voice_note(
             detected_language=detected_lang,
             model_used=meta_model or "web-speech-en-NG",
             provider="browser_live_asr",
-            label=f"Live Mic + Meta AI Correction" if meta_model else "Live Microphone ASR (en-NG)",
+            label="Live Mic + Voice Correction" if meta_model else "Live Microphone ASR (en-NG)",
             latency_ms=latency_ms,
             fallback=False,
         )

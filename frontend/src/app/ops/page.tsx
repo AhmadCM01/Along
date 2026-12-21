@@ -290,7 +290,7 @@ export default function OpsPage() {
                 border: "1px solid var(--border-subtle)",
               }}
             >
-              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Safe Station Forecourts</div>
+              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Safe Anchor Pickups</div>
               <div style={{ fontSize: 24, fontWeight: 800, marginTop: 4 }}>
                 {ops.network.private_filling_station_anchors}
               </div>

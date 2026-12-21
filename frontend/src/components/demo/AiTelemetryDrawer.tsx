@@ -46,7 +46,7 @@ export function AiTelemetryDrawer() {
       }}
       role="dialog"
       aria-modal="true"
-      aria-label="Meta AI Pipeline & Judge X-Ray Drawer"
+      aria-label="AI Pipeline & Telemetry Drawer"
     >
       {/* Backdrop */}
       <div
@@ -90,10 +90,10 @@ export function AiTelemetryDrawer() {
             <CorridorNode size={20} variant="pickup" />
             <div>
               <div style={{ fontSize: 15, fontWeight: 800, color: "var(--text-ink)" }}>
-                Meta AI Pipeline & Judge X-Ray
+                AI Pipeline & X-Ray Telemetry
               </div>
               <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                Meta Muse Spark (muse-spark-open-1026) · Meta FAISS Gazetteer · Simulated Escrow Audit
+                Muse Spark Open · FAISS Landmark Index · Simulated Escrow Audit
               </div>
             </div>
           </div>
@@ -134,6 +134,7 @@ export function AiTelemetryDrawer() {
           <BehindTheScenes
             traces={trip.traces}
             resolverScores={formattedScores}
+            fallback={trip.traces.some((t) => t.fallback)}
           />
 
           <HonestyTable />

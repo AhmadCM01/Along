@@ -60,7 +60,7 @@ export function TransitStrip({
           Active Abuja Corridors
         </span>
         <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
-          6 lines · 24 safe filling-station forecourts (tap to preview)
+          6 lines · 24 safe anchor pickup points (tap to preview)
         </span>
       </div>
 

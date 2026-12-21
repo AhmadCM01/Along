@@ -57,7 +57,7 @@ export function BehindTheScenes({
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div>
           <h3 style={{ fontSize: 15, fontWeight: 700, color: "var(--text-ink)" }}>
-            Behind the Scenes: Meta AI & Pipeline Telemetry
+            Behind the Scenes: AI & Pipeline Telemetry
           </h3>
           <p style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>
             Real traces returned by the backend inference pipeline.
@@ -118,7 +118,7 @@ export function BehindTheScenes({
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span>⚠️</span>
-            <span>{fallbackBanner || "The live AI server is not answering. You are seeing a sample response, not a live result."}</span>
+            <span>{fallbackBanner || "Local rule-based fallback handled one or more stages in this turn."}</span>
           </div>
           {onRetry && (
             <button

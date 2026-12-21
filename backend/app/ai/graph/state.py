@@ -71,6 +71,8 @@ class ConversationSessionState(BaseModel):
     direction: Literal["S", "N"] = "S"
     anchor_id: str | None = None
     anchor_name: str | None = None
+    anchor_lat: float | None = None
+    anchor_lng: float | None = None
     seats: int = Field(default=1, ge=1, le=4)
 
     # Pricing & Escrow

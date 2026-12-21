@@ -37,6 +37,7 @@ class LandmarkCandidateScore:
     jaro_winkler_score: float
     popularity_score: float
     final_score: float
+    is_exact_match: bool = False
 
 
 def jaro_winkler_similarity(s1: str, s2: str) -> float:
@@ -111,7 +112,8 @@ def _score_entry(
     alias_tokens = set(alias_norm.split())
     # Exact normalized match or full token match boost so exact street aliases hit >= 0.90
     eff_cosine = raw_cosine
-    if q_norm == alias_norm or q_norm == canon_norm:
+    exact_match = q_norm == alias_norm or q_norm == canon_norm
+    if exact_match:
         eff_cosine = max(eff_cosine, 0.98)
         jw = 1.0
     elif q_tokens and alias_tokens:
@@ -145,7 +147,26 @@ def _score_entry(
         jaro_winkler_score=round(jw, 4),
         popularity_score=round(pop, 4),
         final_score=round(min(1.0, final), 4),
+        is_exact_match=exact_match,
     )
+
+
+_EXACT_LOOKUP_CACHE: dict[int, dict[str, list[AliasVectorEntry]]] = {}
+
+
+def _get_exact_lookup(idx: LandmarkVectorIndex) -> dict[str, list[AliasVectorEntry]]:
+    """Build and cache O(1) normalized exact-match lookup map for an index."""
+    key = id(idx)
+    cached = _EXACT_LOOKUP_CACHE.get(key)
+    if cached is not None:
+        return cached
+    lookup: dict[str, list[AliasVectorEntry]] = {}
+    for entry in idx.entries:
+        for norm in (normalize_landmark_text(entry.alias), normalize_landmark_text(entry.canonical_name)):
+            if norm:
+                lookup.setdefault(norm, []).append(entry)
+    _EXACT_LOOKUP_CACHE[key] = lookup
+    return lookup
 
 
 def hybrid_search_landmarks(
@@ -167,13 +188,11 @@ def hybrid_search_landmarks(
     vec_hits = idx.search(cleaned, top_k=12)
     cosine_by_vec_id = {h.entry.vector_id: h.cosine_score for h in vec_hits}
 
-    # 2. Fast exact-alias union across alias entries (< 0.1ms)
+    # 2. O(1) exact-alias and canonical-name union (< 0.01ms)
     candidate_entries: dict[int, AliasVectorEntry] = {h.entry.vector_id: h.entry for h in vec_hits}
-    q_lower = cleaned.lower()
-    for entry in idx.entries:
-        if entry.vector_id in candidate_entries:
-            continue
-        if entry.alias.lower() == q_lower:
+    exact_map = _get_exact_lookup(idx)
+    for entry in exact_map.get(q_norm, ()):
+        if entry.vector_id not in candidate_entries:
             candidate_entries[entry.vector_id] = entry
 
     best_by_landmark: dict[str, LandmarkCandidateScore] = {}
@@ -190,11 +209,15 @@ def hybrid_search_landmarks(
             )
 
         prev = best_by_landmark.get(entry.landmark_id)
-        if prev is None or scored.final_score > prev.final_score:
+        if (
+            prev is None
+            or (scored.is_exact_match and not prev.is_exact_match)
+            or (scored.is_exact_match == prev.is_exact_match and scored.final_score > prev.final_score)
+        ):
             best_by_landmark[entry.landmark_id] = scored
 
     ranked = sorted(
         best_by_landmark.values(),
-        key=lambda c: (-c.final_score, -c.popularity_score, c.landmark_id),
+        key=lambda c: (-int(c.is_exact_match), -c.final_score, -c.popularity_score, c.landmark_id),
     )
     return ranked[:top_k]

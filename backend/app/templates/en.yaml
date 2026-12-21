@@ -25,7 +25,7 @@ short_trip_rejected: |
   *{origin_name}* and *{dest_name}* are right next to each other (under 800m). Our Along pods run corridor trips of 800m and above. Which further junction down the road are you heading to?
 
 quote_ready: |
-  Got you! We have a 4-seat corridor pod boarding right now at the safe anchor pickup at *{anchor_name}* heading to *{dest_name}* (saving {savings_pct}% vs a solo ride). Review your fare card below and tap confirm to lock your seat!
+  Got you! Your 4-seat shared ride is boarding at *{anchor_name}* heading to *{dest_name}* (saving {savings_pct}% vs a solo ride). Review your fixed fare card below and tap confirm to lock your seat.
   *Along Corridor Quote ({corridor_id})*
 
 pooling_started: |
@@ -45,7 +45,7 @@ status_update: |
   Anchor: *{anchor_name}*
 
 booking_cancelled: |
-  Your Along booking has been cancelled and any held escrow has been refunded to your wallet. Send a new pickup and destination whenever you are ready.
+  Your Along booking has been cancelled and your seat hold has been released. Send a new pickup and destination whenever you are ready.
 
 sos_triggered: |
   *EMERGENCY SOS ACTIVATED*
@@ -56,3 +56,15 @@ rating_recorded: |
 
 blocked_message: |
   We could not process that message. Please send a valid Abuja pickup and destination landmark.
+
+capacity_exceeded: |
+  Each Along shared ride holds up to 4 passengers, so we cannot book {requested_seats} seats in one vehicle. Reply with 1 to 4 seats to book this ride, or split your group into two rides.
+
+unrelated_question: |
+  I only help book shared corridor rides across Abuja. Tell me your pickup landmark and where you are heading (for example: "Dutse First Gate to Berger, 1 seat") and I will send your fixed fare.
+
+audio_unclear: |
+  Could not hear clearly. Please try recording again in a quieter spot, or type your Abuja pickup and destination.
+
+unknown_landmark: |
+  I could not find *{mention}* on our Abuja corridor routes yet. Please share a nearby major junction or landmark (for example: *Dutse First Gate*, *Kubwa*, *Lugbe Police Signboard*, *Mararaba*, *Berger*, *Wuse Market*, or *Area 1*).

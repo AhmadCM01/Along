@@ -13,6 +13,8 @@ IntentType = Literal[
     "CONFIRM_NO",
     "CHANGE_ORIGIN",
     "CHANGE_DESTINATION",
+    "CHANGE_SEATS",
+    "SELECT_OPTION",
     "CHECK_STATUS",
     "CANCEL_RIDE",
     "CHECK_WALLET",
@@ -21,6 +23,7 @@ IntentType = Literal[
     "RATE_RIDE",
     "SWITCH_LOCALE",
     "FAQ_OR_HELP",
+    "UNRELATED_QUESTION",
     "HUMAN_HANDOFF",
     "UNKNOWN",
 ]
@@ -61,7 +64,9 @@ class ExtractionOutput(BaseModel):
     destination_mention: str | None = None
     destination_relational: RelationalRef | None = None
     direction_hint: Literal["S", "N"] | None = None
-    seat_count_requested: int = Field(default=1, ge=1, le=4)
+    seat_count_requested: int = Field(default=1, ge=1, le=20)
+    seats_explicitly_mentioned: bool = False
+    selected_option: int | None = Field(default=None, ge=1, le=3)
     rating_stars: int | None = Field(default=None, ge=1, le=5)
     has_relational_modifier: bool = False
     safety_passed: bool = True

@@ -94,8 +94,20 @@ _PHONETIC_REPLACEMENTS: list[tuple[re.Pattern[str], str]] = [
     ),
     # Nigerian Pidgin common phonetic confusions
     (
-        re.compile(r"\b(?:aupa\s+abos|alpha\s+boss|how\s+far\s+abos|aupa\s+boss|alpha\s+abos)\b", re.I),
+        re.compile(r"\b(?:aupa\s+abos|alpha\s+boss|alfa\s+boss|alhaji\s+boss|how\s+far\s+abos|aupa\s+boss|alpha\s+abos)\b", re.I),
         "How far boss",
+    ),
+    (
+        re.compile(r"\b(?:do\s+safest\s+gate|do\s+safe\s*gate|safe\s*gate|dusi\s+first\s+gate|duse\s+first\s+gate|duste\s+first\s+gate)\b", re.I),
+        "Dutse First Gate",
+    ),
+    (
+        re.compile(r"\b(?:gob[e\u025b]ga|go\s+b[e\u025b]ga)\b", re.I),
+        "go Berger",
+    ),
+    (
+        re.compile(r"\b(?:kasuwan\s+wuse)\b", re.I),
+        "Kasuwar Wuse",
     ),
     (
         re.compile(r"\b(?:awafa|alpha|aupa)\b", re.I),

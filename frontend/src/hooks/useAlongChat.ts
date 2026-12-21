@@ -383,10 +383,26 @@ export function useAlongChat(initialPhone = "+2348031111111") {
         const transcript =
           (asrRes.transcript && asrRes.transcript.trim()) ||
           (clientTranscript && clientTranscript.trim()) ||
-          "Abeg I dey Dutse first gate, two seats go Berger";
+          "";
         const asrLabel = asrRes.label || "Live Mic Voice";
-
         const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+        if (asrRes.audio_unclear || !transcript) {
+          const retryText =
+            asrRes.user_message ||
+            "Could not hear clearly. Please try recording again in a quieter spot, or type your Abuja pickup and destination.";
+          trip.setPersistedMessages((prev) => [
+            ...prev,
+            {
+              id: `b_${Date.now()}`,
+              sender: "bot",
+              text: retryText,
+              timestamp: nowStr,
+            },
+          ]);
+          return asrRes;
+        }
+
         trip.setPersistedMessages((prev) => [
           ...prev,
           {
@@ -408,6 +424,7 @@ export function useAlongChat(initialPhone = "+2348031111111") {
             chatRes = await sendDemoChat({
               phone,
               message_text: transcript,
+              pre_extracted: asrRes.extracted ?? null,
             });
             break;
           } catch {

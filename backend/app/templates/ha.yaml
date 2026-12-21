@@ -31,7 +31,7 @@ quote_ready: |
   *Farashin Tafiyar Along ({corridor_id})*
 
 pooling_started: |
-  Alhamdulillah, an kulle kujerarka a Escrow ({current_seats}/4 sun cika)! Fito zuwa tashar tsaro ta *{anchor_name}* yanzu ka nuna wa direba {driver_name} Lambar Shiga Mota *{boarding_otp}* da ke kan katin shiga a kasa.
+  Alhamdulillah, an kulle kujerarka ({current_seats}/4 sun cika)! Fito zuwa tashar tsaro ta *{anchor_name}* yanzu ka nuna wa direba {driver_name} Lambar Shiga Mota *{boarding_otp}* da ke kan katin shiga a kasa.
 
 pod_matched: |
   *An Samu Motar Pod `{pod_code}`!*
@@ -58,3 +58,15 @@ rating_recorded: |
 
 blocked_message: |
   Ba mu iya fahimtar wannan sakon ba. Aiko da sunan wurin dauka da wurin sauka a Abuja.
+
+capacity_exceeded: |
+  Motar Along tana daukar kujeru 4 ne kacal a kowane tafiya, don haka ba za a iya ajiye kujeru {requested_seats} a mota daya ba. Aiko da kujeru 1 zuwa 4, ko ka raba zuwa motoci biyu.
+
+unrelated_question: |
+  Ina taimakawa ne kawai wajen neman motar hadin gwiwa a hanyoyin Abuja. Fada min inda kake da inda za ka je (misali: "Ina Bwari zan je Kasuwar Wuse kujera daya") don in ba ka farashi.
+
+audio_unclear: |
+  Ban ji muryar da kyau ba. Don Allah sake yin rikodi ko ka rubuta inda kake da inda za ka je a Abuja.
+
+unknown_landmark: |
+  Ban samu *{mention}* a kan hanyoyin mu na Abuja ba tukuna. Don Allah fada wata babbar mararraba kusa da kai (misali: *Dutse First Gate*, *Kubwa*, *Lugbe Police Signboard*, *Mararaba*, *Berger*, *Kasuwar Wuse*, ko *Area 1*).

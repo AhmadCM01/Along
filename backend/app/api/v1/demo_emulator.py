@@ -31,6 +31,7 @@ from app.core.trip_state import (
     get_or_create_session_pod,
     get_pod_by_id_or_session,
     get_server_time,
+    sync_pod_corridor_and_anchor,
 )
 from app.redis.keys import RedisKeys
 
@@ -82,6 +83,7 @@ class DemoChatInput(BaseModel):
     phone: str = "+2348031234567"
     message_text: str | None = None
     audio_fixture_id: str | None = None
+    pre_extracted: dict[str, Any] | None = None
     is_peak: bool = False
     reset_session: bool = False
 
@@ -293,6 +295,7 @@ async def demo_asr_transcribe(request: Request) -> dict[str, Any]:
 
     audio_bytes = raw_body
     filename = "voice_note.ogg"
+    part_content_type: str | None = None if "multipart/form-data" in content_type else (content_type or None)
 
     if "multipart/form-data" in content_type:
         import email
@@ -319,6 +322,9 @@ async def demo_asr_transcribe(request: Request) -> dict[str, Any]:
                 fname = part.get_filename()
                 if fname:
                     filename = fname
+                pct = part.get_content_type()
+                if pct:
+                    part_content_type = pct
 
     if len(audio_bytes) > 5 * 1024 * 1024:
         raise HTTPException(
@@ -348,16 +354,25 @@ async def demo_asr_transcribe(request: Request) -> dict[str, Any]:
     res = await transcribe_voice_note(
         audio_bytes,
         filename=filename,
+        content_type=part_content_type,
         client_transcript=client_transcript,
         locale_hint=locale_hint,
     )
+    unclear_msg = (
+        "Could not hear clearly. Please try recording again in a quieter spot, or type your Abuja pickup and destination."
+        if res.audio_unclear
+        else None
+    )
     return {
-        "status": "ok",
+        "status": "unclear" if res.audio_unclear else "ok",
+        "audio_unclear": res.audio_unclear,
+        "user_message": unclear_msg,
         "transcript": res.transcript,
         "detected_language": res.detected_language,
+        "extracted": res.extracted,
         "model_used": res.model_used,
         "provider": res.provider,
-        "label": res.label if res.label != "none" else "Voice NLU (muse-spark-open-1026)",
+        "label": res.label if res.label != "none" else "Voice NLU",
         "latency_ms": res.latency_ms,
         "fallback": res.fallback,
     }
@@ -391,6 +406,7 @@ async def execute_demo_chat_turn(body: DemoChatInput, request: Request) -> dict[
         message_text=body.message_text,
         audio_bytes=audio_bytes,
         audio_fixture_id=body.audio_fixture_id,
+        pre_extracted=body.pre_extracted,
         is_peak=body.is_peak,
     )
 
@@ -400,7 +416,7 @@ async def execute_demo_chat_turn(body: DemoChatInput, request: Request) -> dict[
         state.share_token = generate_share_token()
 
     corr_key = state.corridor_id or "BWR-DUT-WUS"
-    driver_info = CORRIDOR_DRIVERS.get(corr_key, CORRIDOR_DRIVERS["BWR-DUT-WUS"])
+    driver_info = dict(CORRIDOR_DRIVERS.get(corr_key, CORRIDOR_DRIVERS["BWR-DUT-WUS"]))
 
     # Resolve per-session isolated pod or default corridor pod
     session_id = request.headers.get("x-along-session") if request else None
@@ -410,8 +426,20 @@ async def execute_demo_chat_turn(body: DemoChatInput, request: Request) -> dict[
         pod_key = driver_info["pod_code"]
         pod_entry = get_pod_for_corridor(corr_key, pod_key)
 
+    if state.stage in ("AWAITING_CONFIRMATION", "POOLING") and state.destination_name:
+        sync_pod_corridor_and_anchor(
+            pod_entry,
+            corridor_id=corr_key,
+            anchor_name=state.anchor_name,
+            anchor_lat=state.anchor_lat if state.anchor_lat is not None else state.origin_lat,
+            anchor_lng=state.anchor_lng if state.anchor_lng is not None else state.origin_lng,
+        )
+
     state.pod_code = pod_entry.get("pod_id", driver_info["pod_code"])
     driver_info["pod_code"] = state.pod_code
+    driver_info["full_name"] = pod_entry.get("driver_name", driver_info["full_name"])
+    driver_info["plate_number"] = pod_entry.get("plate_number", driver_info["plate_number"])
+    driver_info["vehicle_desc"] = pod_entry.get("vehicle_desc", driver_info["vehicle_desc"])
     passengers = pod_entry.setdefault("passengers", [])
     req_id = state.request_id or (f"req-{state.phone_e164[-4:]}" if state.phone_e164 else "req-demo-01")
 

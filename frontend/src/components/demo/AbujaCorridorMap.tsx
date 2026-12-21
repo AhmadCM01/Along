@@ -490,7 +490,7 @@ interface AbujaCorridorMapProps {
 }
 
 export function AbujaCorridorMap({
-  corridorId = "BWR-DUT-WUS",
+  corridorId,
   originName,
   destName,
   anchorName,
@@ -507,7 +507,7 @@ export function AbujaCorridorMap({
     trip.serverSnapshot?.podId ||
     trip.podId ||
     "POD";
-  const currentCorridorId = trip.currentQuote?.corridorId || trip.activeCorridorId || corridorId;
+  const currentCorridorId = corridorId || trip.currentQuote?.corridorId || trip.activeCorridorId || "BWR-DUT-WUS";
   const corridor = CORRIDOR_DATA[currentCorridorId] || CORRIDOR_DATA["BWR-DUT-WUS"];
 
   const effectiveStage = journeyStage || trip.journeyStage;

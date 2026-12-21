@@ -141,25 +141,90 @@ def generate_random_pod_id() -> str:
             return pid
 
 
+CORRIDOR_METADATA: dict[str, dict[str, Any]] = {
+    "BWR-DUT-WUS": {
+        "corridor_name": "Bwari - Dutse - Oando - Berger - Wuse / Central Area",
+        "driver_id": "DRV-001",
+        "driver_name": "Musa Bello",
+        "plate_number": "ABJ-402-AL",
+        "vehicle_desc": "Volkswagen Golf 4 (Emerald Green)",
+        "anchor_name": "A.A. Rano Safe Anchor (Dutse First Gate Southbound)",
+        "anchor_lat": 9.1779,
+        "anchor_lng": 7.3736,
+    },
+    "ZUB-KUB-WUS": {
+        "corridor_name": "Zuba - Dei-Dei - Kubwa - Gwarinpa - Wuse",
+        "driver_id": "DRV-002",
+        "driver_name": "Chukwudi Nwosu",
+        "plate_number": "ABJ-106-AL",
+        "vehicle_desc": "Toyota Camry (Black)",
+        "anchor_name": "NNPC Safe Anchor (Kubwa Gate 1 Gado Nasko)",
+        "anchor_lat": 9.1560,
+        "anchor_lng": 7.3380,
+    },
+    "ZUB-DEI-DUT": {
+        "corridor_name": "Zuba - Dei-Dei - Dutse - Bwari Connector",
+        "driver_id": "DRV-003",
+        "driver_name": "Tunde Adeyemi",
+        "plate_number": "ABJ-108-AL",
+        "vehicle_desc": "Toyota Corolla (Wine Red)",
+        "anchor_name": "Mobil Safe Anchor (Dei-Dei Building Materials)",
+        "anchor_lat": 9.1155,
+        "anchor_lng": 7.2580,
+    },
+    "ZUB-KRM-JAB": {
+        "corridor_name": "Zuba - Gwagwa - Karmo - Life Camp - Jabi / Utako",
+        "driver_id": "DRV-004",
+        "driver_name": "Bala Mohammed",
+        "plate_number": "ABJ-110-AL",
+        "vehicle_desc": "Volkswagen Golf 4 (Silver)",
+        "anchor_name": "Eterna Safe Anchor (Karmo Market Axis)",
+        "anchor_lat": 9.0695,
+        "anchor_lng": 7.3610,
+    },
+    "GWL-LUG-AR1": {
+        "corridor_name": "Gwagwalada - Giri - Lugbe - City Gate - Area 1",
+        "driver_id": "DRV-005",
+        "driver_name": "Peter Okon",
+        "plate_number": "ABJ-112-AL",
+        "vehicle_desc": "Toyota Corolla (Gold)",
+        "anchor_name": "Conoil Safe Anchor (Lugbe Police Signboard)",
+        "anchor_lat": 8.9830,
+        "anchor_lng": 7.3650,
+    },
+    "MRB-NYA-CEN": {
+        "corridor_name": "Mararaba - Nyanya - Kugbo - AYA - Federal Secretariat",
+        "driver_id": "DRV-006",
+        "driver_name": "Kingsley Nnamdi",
+        "plate_number": "ABJ-116-AL",
+        "vehicle_desc": "Toyota Corolla (Blue)",
+        "anchor_name": "Oando Safe Anchor (Mararaba Orange Market)",
+        "anchor_lat": 9.0245,
+        "anchor_lng": 7.6020,
+    },
+}
+
+
 def create_initial_pod_dict(
     pod_id: str,
     session_id: str | None = None,
     corridor_id: str = "BWR-DUT-WUS",
 ) -> dict[str, Any]:
-    """Create a pristine 4-seat pod record."""
+    """Create a pristine 4-seat pod record synced to the requested Abuja corridor."""
     now = get_server_time()
+    meta = CORRIDOR_METADATA.get(corridor_id, CORRIDOR_METADATA["BWR-DUT-WUS"])
     return {
         "pod_id": pod_id,
         "session_id": session_id,
-        "driver_id": "DRV-001",
-        "driver_name": "Musa Bello",
-        "plate_number": "ABJ-402-AL",
-        "vehicle_desc": "Volkswagen Golf 4 (Emerald Green)",
-        "corridor_id": corridor_id,
-        "corridor_name": "Bwari - Dutse - Oando - Berger - Wuse / Central Area",
-        "anchor_name": "A.A. Rano Filling Station (Dutse First Gate)",
-        "anchor_lat": 9.1779,
-        "anchor_lng": 7.3736,
+        "driver_id": meta["driver_id"],
+        "driver_name": meta["driver_name"],
+        "plate_number": meta["plate_number"],
+        "vehicle_desc": meta["vehicle_desc"],
+        "corridor_id": corridor_id if corridor_id in CORRIDOR_METADATA else "BWR-DUT-WUS",
+        "corridor_name": meta["corridor_name"],
+        "anchor_name": meta["anchor_name"],
+        "anchor_lat": meta["anchor_lat"],
+        "anchor_lng": meta["anchor_lng"],
         "seats_occupied": 0,
         "seats_total": 4,
         "passengers": [],
@@ -176,6 +241,29 @@ def create_initial_pod_dict(
         "created_at": now,
         "last_activity": now,
     }
+
+
+def sync_pod_corridor_and_anchor(
+    pod: dict[str, Any],
+    *,
+    corridor_id: str,
+    anchor_name: str | None = None,
+    anchor_lat: float | None = None,
+    anchor_lng: float | None = None,
+) -> dict[str, Any]:
+    """Update a pod's corridor profile, driver details, and safe anchor coordinates to match a booking."""
+    corr_key = corridor_id if corridor_id in CORRIDOR_METADATA else "BWR-DUT-WUS"
+    meta = CORRIDOR_METADATA[corr_key]
+    pod["corridor_id"] = corr_key
+    pod["corridor_name"] = meta["corridor_name"]
+    pod["driver_id"] = meta["driver_id"]
+    pod["driver_name"] = meta["driver_name"]
+    pod["plate_number"] = meta["plate_number"]
+    pod["vehicle_desc"] = meta["vehicle_desc"]
+    pod["anchor_name"] = anchor_name or meta["anchor_name"]
+    pod["anchor_lat"] = float(anchor_lat) if anchor_lat is not None else float(meta["anchor_lat"])
+    pod["anchor_lng"] = float(anchor_lng) if anchor_lng is not None else float(meta["anchor_lng"])
+    return pod
 
 
 # Pre-initialize default demo pod and isolated Multi-Rider Lab pod

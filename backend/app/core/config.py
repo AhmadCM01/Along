@@ -82,6 +82,12 @@ class Settings(BaseSettings):
     DIRECT_DATABASE_URL: str = "postgresql://along:along_dev_password@localhost:5433/along"
     REDIS_URL: str = "redis://localhost:6381/0"
 
+    # Primary Multimodal & Text NLU Endpoint (Google Gemini REST API)
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+    GEMINI_FALLBACK_MODEL: str = "gemini-2.5-flash"
+    GEMINI_TIMEOUT_SECONDS: int = 12
+
     # Level 1: Primary OpenAI-Compatible LLM Endpoint
     LLM_BASE_URL: str = "https://integrate.api.nvidia.com/v1"
     LLM_API_KEY: str = ""
@@ -143,6 +149,10 @@ class Settings(BaseSettings):
     VAPID_SUBJECT: str = "mailto:ops@along.ai"
 
     rules: BusinessRules = BusinessRules()
+
+    def get_effective_gemini_key(self) -> str | None:
+        """Return GEMINI_API_KEY if valid, else None."""
+        return self.GEMINI_API_KEY.strip() if is_valid_secret(self.GEMINI_API_KEY) else None
 
     def get_effective_llm_key(self) -> str | None:
         """Return LLM_API_KEY if valid, else None."""

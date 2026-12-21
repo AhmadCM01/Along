@@ -25,7 +25,7 @@ short_trip_rejected: |
   Oga mi, *{origin_name}* and *{dest_name}* too near each other (under 800m). Along pod na for proper corridor movement pass 800m. Which further junction down the road you wan reach?
 
 quote_ready: |
-  Sharp boss! Our clean 4-seat pod dey load right now at *{anchor_name}* (safe anchor pickup, zero agbero wahala) heading straight go *{dest_name}* ({savings_pct}% cheaper pass solo drop). Check your fare card below make I lock your seat sharp-sharp!
+  Sharp boss! Our clean 4-seat shared ride dey load right now at *{anchor_name}* (zero agbero wahala) heading straight go *{dest_name}* ({savings_pct}% cheaper pass solo drop). Check your fixed fare card below make I lock your seat!
   *Along Corridor Quote ({corridor_id})*
 
 pooling_started: |
@@ -56,3 +56,15 @@ rating_recorded: |
 
 blocked_message: |
   We no fit process that message. Abeg send your Abuja pickup and destination junction.
+
+capacity_exceeded: |
+  Each Along shared ride carry maximum of 4 passengers, so we no fit book {requested_seats} seats for one moto. Reply with 1 to 4 seats make we book am, or split into two rides.
+
+unrelated_question: |
+  Na only Abuja shared corridor rides I dey help book. Just tell me where you dey stand and where you dey go (like "I dey Dutse First Gate, 1 seat go Berger") make I check your fixed fare.
+
+audio_unclear: |
+  I no hear that voice note well. Abeg try record am again or just type where you dey and where you dey go for Abuja.
+
+unknown_landmark: |
+  I never see *{mention}* for our Abuja corridor stops yet. Abeg mention one major junction near you (like *Dutse First Gate*, *Kubwa*, *Lugbe Police Signboard*, *Mararaba*, *Berger*, *Wuse Market*, or *Area 1*).

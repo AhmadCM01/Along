@@ -109,8 +109,11 @@ export interface DemoChatResponse {
 
 export interface ASRResponse {
   status: string;
+  audio_unclear?: boolean;
+  user_message?: string | null;
   transcript: string;
   detected_language: string;
+  extracted?: Record<string, unknown> | null;
   model_used: string;
   provider: string;
   label: string;
@@ -298,6 +301,7 @@ export async function sendDemoChat(input: {
   phone?: string;
   message_text?: string | null;
   audio_fixture_id?: string | null;
+  pre_extracted?: Record<string, unknown> | null;
   is_peak?: boolean;
   reset_session?: boolean;
 }): Promise<DemoChatResponse> {
@@ -309,6 +313,7 @@ export async function sendDemoChat(input: {
       phone: input.phone || "+2348031234567",
       message_text: input.message_text ?? null,
       audio_fixture_id: input.audio_fixture_id ?? null,
+      pre_extracted: input.pre_extracted ?? null,
       is_peak: input.is_peak ?? false,
       reset_session: input.reset_session ?? false,
     }),
@@ -502,6 +507,7 @@ export interface ActivePodPassenger {
 export interface ActivePodData {
   pod_id: string;
   corridor_id: string;
+  corridor_name?: string;
   driver_id: string;
   driver_name: string;
   driver_phone?: string;

@@ -51,13 +51,15 @@ def label_model(model_id: str | None) -> str:
     if not model_id or model_id == "none":
         return "none"
     m_lower = model_id.lower()
-    if "muse-spark-open" in m_lower:
-        return "Meta open-weight model (Muse Spark Open)"
-    if "glimmer" in m_lower:
-        return "Meta open-weight model (Muse Spark Open)"
+    if "gemini" in m_lower:
+        return f"Google Gemini ({model_id})"
+    if "whisper" in m_lower:
+        return f"Groq Whisper ({model_id})"
+    if "muse-spark-open" in m_lower or "glimmer" in m_lower:
+        return "Open-weight model"
     if "llama" in m_lower:
-        return "Meta open-weight model (Llama)"
-    return "Non-Meta"
+        return "Llama model"
+    return model_id
 
 
 def provider_display_name(provider_label: str, base_url: str, *, call_succeeded: bool) -> str:

@@ -504,7 +504,7 @@ export default function TripTrackerPage({
         {/* Corridor Map and Live Marker */}
         <section>
           <AbujaCorridorMap
-            corridorId="BWR-DUT-WUS"
+            corridorId={tripData?.corridor_id || "BWR-DUT-WUS"}
             originName={tripData?.pickup || "Pickup"}
             destName={tripData?.drop || "Destination"}
             anchorName={tripData?.pickup || "Pickup Anchor"}

@@ -122,7 +122,15 @@ def detect_language(text: str) -> Literal["en", "pcm", "ha"]:
     return "en"
 
 _SEAT_PATTERNS: list[tuple[re.Pattern[str], int]] = [
-    (re.compile(r"\b(?:4|four|hudu)\s*(?:seats?|persons?|people|passengers?|kujera)?\b", re.I), 4),
+    (re.compile(r"\b(?:10|ten)\s*(?:seats?|persons?|people|passengers?|kujera)\b", re.I), 10),
+    (re.compile(r"\b(?:9|nine)\s*(?:seats?|persons?|people|passengers?|kujera)\b", re.I), 9),
+    (re.compile(r"\b(?:8|eight)\s*(?:seats?|persons?|people|passengers?|kujera)\b", re.I), 8),
+    (re.compile(r"\b(?:7|seven)\s*(?:seats?|persons?|people|passengers?|kujera)\b", re.I), 7),
+    (re.compile(r"\b(?:6|six|shida)\s*(?:seats?|persons?|people|passengers?|kujera)\b", re.I), 6),
+    (re.compile(r"\bkujera\s*(?:6|shida)\b", re.I), 6),
+    (re.compile(r"\b(?:5|five|biyar)\s*(?:seats?|persons?|people|passengers?|kujera)\b", re.I), 5),
+    (re.compile(r"\bkujera\s*(?:5|biyar)\b", re.I), 5),
+    (re.compile(r"\b(?:4|four|hudu)\s*(?:seats?|persons?|people|passengers?|kujera)\b", re.I), 4),
     (re.compile(r"\bkujera\s*(?:4|hudu)\b", re.I), 4),
     (re.compile(r"\b(?:full\s*car|charter)\b", re.I), 4),
     (re.compile(r"\b(?:3|three|uku)\s*(?:seats?|persons?|people|passengers?|kujera)\b", re.I), 3),
@@ -157,11 +165,16 @@ def _load_system_prompt() -> str:
     return "Extract Along Abuja transit intent and slots into JSON."
 
 
-def _extract_seats(text: str) -> int:
+def _extract_seats_with_flag(text: str) -> tuple[int, bool]:
     for pattern, count in _SEAT_PATTERNS:
         if pattern.search(text):
-            return count
-    return 1
+            return count, True
+    return 1, False
+
+
+def _extract_seats(text: str) -> int:
+    seats, _ = _extract_seats_with_flag(text)
+    return seats
 
 
 def _clean_location_phrase(raw: str) -> str:
@@ -235,7 +248,14 @@ def _extract_relational_ref(
     elif destination_mention and (span_text in destination_mention.lower() or destination_mention.lower() in span_text):
         target_slot = "destination"
     elif re.search(
-        r"\b(?:i\s+dey|i\s+am\s+at|waiting\s+at|pick\s+me\s+(?:at|for)|from)\s+" + re.escape(span_text[:12]),
+        r"\b(?:drop\s+me\s+(?:for|at)|going\s+to|heading\s+to|carry\s+me\s+(?:go|reach)|to)\s+(?:that\s+|the\s+)?"
+        + re.escape(span_text[:12]),
+        text.lower(),
+    ):
+        target_slot = "destination"
+    elif re.search(
+        r"\b(?:i\s+dey|i\s+am\s+at|waiting\s+at|pick\s+me\s+(?:at|for)|from)\s+(?:that\s+|the\s+)?"
+        + re.escape(span_text[:12]),
         text.lower(),
     ):
         target_slot = "origin"
@@ -287,7 +307,7 @@ def extract_deterministic(
     text = normalize_abuja_asr_transcript(utterance.strip())
     lower = text.lower()
     lang = detect_language(text)
-    seats = _extract_seats(text)
+    seats, seats_mentioned = _extract_seats_with_flag(text)
 
     # 1. Check SOS / Emergency intent
     if re.search(
@@ -361,6 +381,38 @@ def extract_deterministic(
             model_used="none",
         )
 
+    # 5b. Check seat-only update or destination/origin edit phrasing
+    if seats_mentioned and re.search(
+        r"\b(?:make\s+it|change\s+(?:it\s+)?to|update\s+(?:to|seats?)|actually|i\s+need|book|give\s+me)\b",
+        lower,
+    ) and not re.search(r"\b(?:from|daga|to|go|zuwa|drop|pick)\b", lower):
+        return ExtractionOutput(
+            detected_locale=lang,
+            intent="CHANGE_SEATS",
+            seat_count_requested=seats,
+            seats_explicitly_mentioned=True,
+            confidence=0.92,
+            reasoning_brief="Seat count update detected.",
+            model_used="none",
+        )
+
+    change_dest_match = re.search(
+        r"\b(?:change\s+(?:my\s+)?(?:drop[\s-]?off|destination)\s+to|actually\s+drop\s+me\s+(?:at|for)|instead\s+(?:go|drop\s+me)\s+(?:to|at|for))\s+(?P<dest>.+)$",
+        text,
+        re.I,
+    )
+    if change_dest_match:
+        return ExtractionOutput(
+            detected_locale=lang,
+            intent="CHANGE_DESTINATION",
+            destination_mention=_clean_location_phrase(change_dest_match.group("dest")),
+            seat_count_requested=seats,
+            seats_explicitly_mentioned=seats_mentioned,
+            confidence=0.93,
+            reasoning_brief="Destination change intent detected.",
+            model_used="none",
+        )
+
     # 6. Extract Origin & Destination via bilingual/trilingual transit grammar patterns
     origin_raw: str | None = None
     destination_raw: str | None = None
@@ -383,7 +435,9 @@ def extract_deterministic(
         ),
         re.compile(
             r"\b(?:i\s+dey|i\s+am\s+at|i'm\s+at|we\s+dey|waiting\s+(?:at|for))\s+(?P<orig>[^,.?!]+?)"
-            r"(?:[.,]?\s*(?:(?:1|2|3|4|one|two|three|four)\s*seats?\s*)?(?:going\s+to|heading\s+to|drop\s+me\s+(?:for|at)|carry\s+me\s+(?:go|reach)|make\s+i\s+(?:reach|enter\s+go)|i\s+wan\s+go\s+|go\s+|to\s+))(?P<dest>.+)$",
+            r"(?:[.,]?\s*(?:(?:1|2|3|4|5|6|one|two|three|four|five)\s*seats?\s*)?"
+            r"(?:going\s+to|heading\s+to|drop\s+me\s+(?:for|at)|carry\s+me\s+(?:go|reach)|"
+            r"make\s+(?:i|we)\s+(?:reach|enter(?:\s+go)?|go)|(?:i\s+)?wan\s+(?:go|reach|enter)\s+|go\s+|to\s+))(?P<dest>.+)$",
             re.I,
         ),
         # Origin-first Hausa: "Ina Bwari zan je Kasuwar Wuse" / "Ina Dutse First Gate. Zan je Berger." / "Daga Dutse zuwa Wuse"
@@ -406,7 +460,8 @@ def extract_deterministic(
 
     if not origin_raw and not destination_raw:
         dest_only = re.search(
-            r"\b(?:going\s+to|heading\s+to|drop\s+me\s+(?:for|at)|take\s+me\s+to|carry\s+me\s+(?:go|reach)|zan\s+je|zuwa)\s+(?P<dest>.+)$",
+            r"\b(?:going\s+to|heading\s+to|drop\s+me\s+(?:for|at)|take\s+me\s+to|carry\s+me\s+(?:go|reach)|"
+            r"(?:i\s+)?wan\s+go|make\s+i\s+(?:go|reach)|zan\s+je|zuwa)\s+(?P<dest>.+)$",
             text,
             re.I,
         )
@@ -455,19 +510,30 @@ def extract_deterministic(
             destination_mention=destination_raw,
             destination_relational=dest_rel,
             seat_count_requested=seats,
+            seats_explicitly_mentioned=seats_mentioned,
             has_relational_modifier=rel_ref is not None,
             confidence=0.95,
             reasoning_brief="Extracted Abuja corridor route slots via rule-based patterns.",
             model_used="none",
         )
 
-    if re.search(r"\b(?:hello|hi|hey|good\s+morning|how\s+far|sannu|ina\s+kwana|help|how\s+it\s+works)\b", lower):
+    if re.search(r"\b(?:hello|hi|hey|good\s+morning|good\s+afternoon|good\s+evening|how\s+far|sannu|ina\s+kwana|help|how\s+it\s+works)\b", lower):
         return ExtractionOutput(
             detected_locale=lang,
             intent="FAQ_OR_HELP",
             seat_count_requested=1,
             confidence=0.90,
             reasoning_brief="Greeting or general help inquiry.",
+            model_used="none",
+        )
+
+    if "?" in text or re.search(r"\b(?:how\s+much\s+is|what\s+is|who\s+is|weather|fuel|petrol)\b", lower):
+        return ExtractionOutput(
+            detected_locale=lang,
+            intent="UNRELATED_QUESTION",
+            seat_count_requested=1,
+            confidence=0.80,
+            reasoning_brief="General or unrelated question outside ride booking.",
             model_used="none",
         )
 
@@ -481,23 +547,303 @@ def extract_deterministic(
     )
 
 
+_GEMINI_INTENT_MAP: dict[str, str] = {
+    "book_ride": "BOOK_RIDE",
+    "provide_slot": "PROVIDE_SLOT",
+    "confirm": "CONFIRM_YES",
+    "confirm_yes": "CONFIRM_YES",
+    "cancel": "CANCEL_RIDE",
+    "cancel_ride": "CANCEL_RIDE",
+    "confirm_no": "CONFIRM_NO",
+    "change_origin": "CHANGE_ORIGIN",
+    "change_destination": "CHANGE_DESTINATION",
+    "change_seats": "CHANGE_SEATS",
+    "select_option": "SELECT_OPTION",
+    "check_status": "CHECK_STATUS",
+    "sos": "REPORT_SOS",
+    "report_sos": "REPORT_SOS",
+    "rate_ride": "RATE_RIDE",
+    "greeting": "FAQ_OR_HELP",
+    "faq_or_help": "FAQ_OR_HELP",
+    "question": "UNRELATED_QUESTION",
+    "unrelated_question": "UNRELATED_QUESTION",
+    "unclear": "UNKNOWN",
+    "unknown": "UNKNOWN",
+}
+
+
+def _coerce_relational_ref(raw: object) -> RelationalRef | None:
+    if not isinstance(raw, dict):
+        return None
+    base = str(raw.get("base_landmark_mention") or "").strip()
+    if not base:
+        return None
+    rel = str(raw.get("relation") or "AFTER").upper().strip()
+    if rel not in ("AFTER", "BEFORE", "OPPOSITE", "NEAR", "UNDER"):
+        rel = "AFTER"
+    kind = raw.get("target_kind")
+    valid_kinds = {
+        "JUNCTION", "FILLING_STATION", "BUS_STOP", "BRIDGE", "MARKET",
+        "TRANSFORMER", "CHURCH", "MOSQUE", "SCHOOL", "ESTATE_GATE", "PLAZA", "BANK", "OTHER",
+    }
+    kind_val = str(kind).upper().strip() if kind else None
+    if kind_val not in valid_kinds:
+        kind_val = None
+    try:
+        ordinal = max(1, min(5, int(raw.get("ordinal") or 1)))
+    except (TypeError, ValueError):
+        ordinal = 1
+    return RelationalRef(
+        target_kind=kind_val,  # type: ignore[arg-type]
+        ordinal=ordinal,
+        relation=rel,  # type: ignore[arg-type]
+        base_landmark_mention=base,
+    )
+
+
+def _normalize_gemini_payload(
+    payload: dict[str, object],
+    *,
+    utterance: str,
+    model_used: str,
+) -> ExtractionOutput:
+    """Convert raw Gemini structured JSON into a validated ExtractionOutput."""
+    raw_lang = str(payload.get("language") or payload.get("detected_locale") or "").strip().lower()
+    if raw_lang in ("en", "pcm", "ha"):
+        lang: Literal["en", "pcm", "ha"] = raw_lang  # type: ignore[assignment]
+    elif "pidgin" in raw_lang:
+        lang = "pcm"
+    elif "hausa" in raw_lang:
+        lang = "ha"
+    else:
+        lang = detect_language(utterance)
+
+    raw_intent = str(payload.get("intent") or "book_ride").strip().lower()
+    mapped_intent = _GEMINI_INTENT_MAP.get(raw_intent, "BOOK_RIDE")
+
+    def _clean_slot(val: object) -> str | None:
+        if val is None:
+            return None
+        s = str(val).strip()
+        if not s or s.lower() in ("null", "none", "n/a", "unknown"):
+            return None
+        return s
+
+    orig = _clean_slot(payload.get("origin_mention"))
+    dest = _clean_slot(payload.get("destination_mention"))
+    orig_rel = _coerce_relational_ref(payload.get("origin_relational"))
+    dest_rel = _coerce_relational_ref(payload.get("destination_relational"))
+
+    raw_seats = payload.get("seats")
+    if raw_seats is None:
+        raw_seats = payload.get("seat_count_requested")
+    seats_mentioned = False
+    seats = 1
+    if raw_seats is not None:
+        try:
+            parsed_seats = int(raw_seats)
+            if parsed_seats >= 1:
+                seats = min(20, parsed_seats)
+                seats_mentioned = True
+        except (TypeError, ValueError):
+            pass
+
+    selected_option: int | None = None
+    raw_opt = payload.get("selected_option")
+    if raw_opt is not None:
+        try:
+            opt_int = int(raw_opt)
+            if 1 <= opt_int <= 3:
+                selected_option = opt_int
+        except (TypeError, ValueError):
+            pass
+
+    rating_stars: int | None = None
+    raw_rating = payload.get("rating_stars")
+    if raw_rating is not None:
+        try:
+            r_int = int(raw_rating)
+            if 1 <= r_int <= 5:
+                rating_stars = r_int
+        except (TypeError, ValueError):
+            pass
+
+    safety_passed = bool(payload.get("safety_passed", True))
+    safety_reason = str(payload.get("safety_reason") or "Safe transit message")[:200]
+
+    return ExtractionOutput(
+        detected_locale=lang,
+        intent=mapped_intent,  # type: ignore[arg-type]
+        origin_mention=orig,
+        origin_relational=orig_rel,
+        destination_mention=dest,
+        destination_relational=dest_rel,
+        seat_count_requested=seats,
+        seats_explicitly_mentioned=seats_mentioned,
+        selected_option=selected_option,
+        rating_stars=rating_stars,
+        has_relational_modifier=bool(orig_rel or dest_rel),
+        safety_passed=safety_passed,
+        safety_reason=safety_reason,
+        confidence=0.95,
+        reasoning_brief="Extracted structured Abuja transit slots via Gemini.",
+        model_used=model_used,
+    )
+
+
+def _slots_overlap(a: str | None, b: str | None) -> bool:
+    if not a or not b:
+        return False
+    ta = set(re.findall(r"[a-z0-9]+", a.lower()))
+    tb = set(re.findall(r"[a-z0-9]+", b.lower()))
+    if not ta or not tb:
+        return False
+    return bool(ta & tb) and (len(ta & tb) / min(len(ta), len(tb))) >= 0.6
+
+
+def _has_relational_cue(text: str | None) -> bool:
+    if not text:
+        return False
+    return bool(re.search(r"\b(?:after|before|opposite|beside|past|near|by|under)\b", text, re.I))
+
+
+def _merge_non_destructive_fallback(
+    parsed: ExtractionOutput,
+    det: ExtractionOutput,
+) -> ExtractionOutput:
+    """Fill ONLY genuinely missing slots from deterministic grammar; NEVER overwrite or duplicate LLM slots."""
+    # Always honor deterministic SOS safety trigger
+    if det.intent == "REPORT_SOS":
+        parsed.intent = "REPORT_SOS"
+        return parsed
+
+    if (
+        not parsed.origin_mention
+        and det.origin_mention
+        and parsed.intent in ("BOOK_RIDE", "PROVIDE_SLOT", "CHANGE_ORIGIN", "UNKNOWN")
+        and not _slots_overlap(det.origin_mention, parsed.destination_mention)
+    ):
+        parsed.origin_mention = det.origin_mention
+    if (
+        not parsed.destination_mention
+        and det.destination_mention
+        and parsed.intent in ("BOOK_RIDE", "PROVIDE_SLOT", "CHANGE_DESTINATION", "UNKNOWN")
+        and not _slots_overlap(det.destination_mention, parsed.origin_mention)
+    ):
+        parsed.destination_mention = det.destination_mention
+
+    if (
+        not parsed.origin_relational
+        and det.origin_relational
+        and not (
+            parsed.destination_relational
+            and _slots_overlap(
+                det.origin_relational.base_landmark_mention,
+                parsed.destination_relational.base_landmark_mention,
+            )
+        )
+        and (not parsed.origin_mention or _has_relational_cue(parsed.origin_mention))
+    ):
+        parsed.origin_relational = det.origin_relational
+        parsed.has_relational_modifier = True
+
+    if (
+        not parsed.destination_relational
+        and det.destination_relational
+        and not (
+            parsed.origin_relational
+            and _slots_overlap(
+                det.destination_relational.base_landmark_mention,
+                parsed.origin_relational.base_landmark_mention,
+            )
+        )
+        and (not parsed.destination_mention or _has_relational_cue(parsed.destination_mention))
+    ):
+        parsed.destination_relational = det.destination_relational
+        parsed.has_relational_modifier = True
+
+    if not parsed.seats_explicitly_mentioned and det.seats_explicitly_mentioned:
+        parsed.seat_count_requested = det.seat_count_requested
+        parsed.seats_explicitly_mentioned = True
+    return parsed
+
+
 async def extract_intent_and_slots(
     utterance: str,
     *,
     missing_slot_context: Literal["origin", "destination"] | None = None,
     known_origin: str | None = None,
     known_destination: str | None = None,
+    current_stage: str | None = None,
+    pre_extracted: dict[str, object] | None = None,
     llm_client: MetaLLMClient | None = None,
 ) -> tuple[ExtractionOutput, dict[str, object]]:
-    """Run entity extraction through primary -> fallback -> rule-based, recording the level."""
+    """Run entity extraction: pre_extracted -> Gemini -> OpenAI-compat LLM -> deterministic rules."""
     from app.ai.asr_normalizer import normalize_abuja_asr_transcript
+    from app.ai.gemini import gemini_extract_text
+    from app.core.config import get_settings
 
     start = time.perf_counter()
     normalized_utterance = normalize_abuja_asr_transcript(utterance)
-    client = llm_client or MetaLLMClient()
-    system_prompt = _load_system_prompt()
+    settings = get_settings()
     chain_error: str | None = None
     attempts: list[dict[str, object]] = []
+
+    # 0. Reuse single-pass Gemini multimodal audio extraction directly (no redundant second LLM call)
+    if pre_extracted and isinstance(pre_extracted, dict):
+        model_used = str(pre_extracted.get("model_used") or settings.GEMINI_MODEL)
+        parsed = _normalize_gemini_payload(
+            pre_extracted,
+            utterance=normalized_utterance,
+            model_used=model_used,
+        )
+        det = extract_deterministic(normalized_utterance, missing_slot_context=missing_slot_context)
+        parsed = _merge_non_destructive_fallback(parsed, det)
+        return parsed, {
+            "tier": "live_llm",
+            "llm_level": "primary",
+            "model": model_used,
+            "label": label_model(model_used),
+            "provider": str(pre_extracted.get("provider") or "google_gemini"),
+            "latency_ms": round((time.perf_counter() - start) * 1000.0, 2),
+            "fallback": False,
+            "reused_audio_extraction": True,
+            "attempts": attempts,
+        }
+
+    # 1. Primary: Google Gemini structured text extraction (when GEMINI_API_KEY is set and no custom mock client injected)
+    if llm_client is None and settings.get_effective_gemini_key():
+        gem_res = await gemini_extract_text(
+            normalized_utterance,
+            missing_slot_context=missing_slot_context,
+            known_origin=known_origin,
+            known_destination=known_destination,
+            current_stage=current_stage,
+        )
+        attempts.extend(gem_res.attempts)
+        if gem_res.ok and gem_res.parsed_json:
+            parsed = _normalize_gemini_payload(
+                gem_res.parsed_json,
+                utterance=normalized_utterance,
+                model_used=gem_res.model_used,
+            )
+            det = extract_deterministic(normalized_utterance, missing_slot_context=missing_slot_context)
+            parsed = _merge_non_destructive_fallback(parsed, det)
+            return parsed, {
+                "tier": "live_llm",
+                "llm_level": "primary",
+                "model": gem_res.model_used,
+                "label": label_model(gem_res.model_used),
+                "provider": "google_gemini",
+                "latency_ms": gem_res.latency_ms,
+                "fallback": False,
+                "attempts": attempts,
+            }
+        chain_error = gem_res.error
+
+    # 2. Secondary: OpenAI-compatible LLM chain (if configured or explicitly injected for tests)
+    client = llm_client or MetaLLMClient()
+    system_prompt = _load_system_prompt()
 
     if client.is_live_api_configured():
         try:
@@ -516,28 +862,11 @@ async def extract_intent_and_slots(
                 max_tokens=extraction_max_tokens,
                 validate=ExtractionOutput.model_validate,
             )
-            attempts = list(res.attempts)
+            attempts.extend(res.attempts)
             if res.parsed_json is not None and res.level != "rule_based":
                 parsed = ExtractionOutput.model_validate({**res.parsed_json, "model_used": res.model_used})
-                # Hybrid enrichment: merge deterministic Abuja grammar & gazetteer hits
                 det = extract_deterministic(normalized_utterance, missing_slot_context=missing_slot_context)
-                if det.origin_mention and det.destination_mention:
-                    parsed.origin_mention = det.origin_mention
-                    parsed.destination_mention = det.destination_mention
-                    if parsed.intent in ("UNKNOWN", "FAQ_OR_HELP"):
-                        parsed.intent = det.intent
-                else:
-                    if not parsed.origin_mention and det.origin_mention:
-                        parsed.origin_mention = det.origin_mention
-                    if not parsed.destination_mention and det.destination_mention:
-                        parsed.destination_mention = det.destination_mention
-                if not parsed.origin_relational and det.origin_relational:
-                    parsed.origin_relational = det.origin_relational
-                if not parsed.destination_relational and det.destination_relational:
-                    parsed.destination_relational = det.destination_relational
-                    parsed.has_relational_modifier = True
-                if parsed.seat_count_requested == 1 and det.seat_count_requested > 1:
-                    parsed.seat_count_requested = det.seat_count_requested
+                parsed = _merge_non_destructive_fallback(parsed, det)
                 return parsed, {
                     "tier": "live_llm",
                     "llm_level": res.level,
@@ -553,6 +882,7 @@ async def extract_intent_and_slots(
             chain_error = f"{type(exc).__name__}: {str(exc)[:200]}"
             logger.warning("llm_extraction_fallback_to_deterministic", error=chain_error)
 
+    # 3. Deterministic Abuja Multilingual Grammar & Gazetteer Fallback
     output = extract_deterministic(utterance, missing_slot_context=missing_slot_context)
     latency_ms = round((time.perf_counter() - start) * 1000.0, 2)
     return output, {

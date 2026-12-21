@@ -31,6 +31,7 @@ class AlongConversationWorkflow:
         audio_bytes: bytes | None = None,
         audio_filename: str = "voice_note.ogg",
         audio_fixture_id: str | None = None,
+        pre_extracted: dict[str, Any] | None = None,
         is_peak: bool = False,
     ) -> ConversationSessionState:
         """Load session from Redis, execute turn, persist updated state, and return state."""
@@ -44,6 +45,7 @@ class AlongConversationWorkflow:
             audio_bytes=audio_bytes,
             audio_filename=audio_filename,
             audio_fixture_id=audio_fixture_id,
+            pre_extracted=pre_extracted,
             is_peak=is_peak,
         )
         await save_session_state(self.redis, updated_state)

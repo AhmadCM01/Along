@@ -118,7 +118,9 @@ export default function DriverPage() {
         activePod.driver_id || "DRV-001",
         activePod.pod_id,
         cleanCode,
-        "auto"
+        "auto",
+        activePod.anchor_lat ?? 9.1779,
+        activePod.anchor_lng ?? 7.3736
       );
       setOtpSuccessMessage(res.message || "Code verified successfully! Passenger boarded.");
       setOtpCode("");
@@ -296,8 +298,13 @@ export default function DriverPage() {
               Driver Pod & OTP Terminal
             </h1>
             <p style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 2, marginBottom: 0 }}>
-              Pod {activePod?.pod_id || "POD-842A"} · Stage: <strong style={{ color: "var(--brand-primary)" }}>{stage}</strong>
+              Pod {activePod?.pod_id || "POD-842A"} ({activePod?.corridor_id || "BWR-DUT-WUS"}) · Stage: <strong style={{ color: "var(--brand-primary)" }}>{stage}</strong>
             </p>
+            {activePod?.anchor_name && (
+              <p style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2, marginBottom: 0 }}>
+                Safe anchor pickup: <strong style={{ color: "var(--text-ink)" }}>{activePod.anchor_name}</strong>
+              </p>
+            )}
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

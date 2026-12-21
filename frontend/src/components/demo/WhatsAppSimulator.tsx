@@ -293,15 +293,35 @@ export function WhatsAppSimulator({
     setRecordSeconds(0);
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
       mediaStreamRef.current = stream;
 
-      const mimeType =
-        typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-          ? "audio/webm;codecs=opus"
-          : "audio/webm";
+      const candidateMimes = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4",
+        "audio/ogg;codecs=opus",
+        "audio/ogg",
+      ];
+      const supportedMime =
+        typeof MediaRecorder !== "undefined"
+          ? candidateMimes.find((m) => MediaRecorder.isTypeSupported(m)) || ""
+          : "";
 
-      const mr = new MediaRecorder(stream, { mimeType });
+      const mr = supportedMime ? new MediaRecorder(stream, { mimeType: supportedMime }) : new MediaRecorder(stream);
+      const resolvedMime = mr.mimeType || supportedMime || "audio/webm";
+      const fileExt = resolvedMime.includes("mp4")
+        ? "mp4"
+        : resolvedMime.includes("ogg")
+        ? "ogg"
+        : "webm";
+
       mr.ondataavailable = (e) => {
         if (e.data && e.data.size > 0) {
           chunksRef.current.push(e.data);
@@ -312,7 +332,7 @@ export function WhatsAppSimulator({
         if (cancelledRecordingRef.current) {
           return;
         }
-        const audioBlob = new Blob(chunksRef.current, { type: mimeType });
+        const audioBlob = new Blob(chunksRef.current, { type: resolvedMime });
         const audioUrl = URL.createObjectURL(audioBlob);
         const secs = Math.max(1, recordSecondsRef.current);
         const mins = Math.floor(secs / 60);
@@ -320,7 +340,7 @@ export function WhatsAppSimulator({
         const durationStr = `${mins}:${remSecs}`;
 
         if (onSendVoiceAudio) {
-          onSendVoiceAudio(audioBlob, "voice_note.webm", undefined, durationStr, audioUrl);
+          onSendVoiceAudio(audioBlob, `voice_note.${fileExt}`, undefined, durationStr, audioUrl);
         }
       };
 

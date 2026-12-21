@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal
 
+from app.ai.embeddings import normalize_landmark_text
 from app.ai.landmarks.hybrid import LandmarkCandidateScore, hybrid_search_landmarks
 from app.ai.relational import resolve_relational_landmark
 from app.ai.schemas import RelationalRef
@@ -18,6 +19,23 @@ from scripts.seed import AbujaSeedCatalog, load_abuja_seed_catalog
 HIGH_CONFIDENCE_MIN = 0.80
 MARGIN_MIN = 0.08
 MEDIUM_CONFIDENCE_MIN = 0.58
+
+# Generic stop names shared across multiple Abuja corridors that must ask 1/2/3 disambiguation
+_GENERIC_AMBIGUOUS_QUERIES = {
+    "first gate",
+    "second gate",
+    "gate",
+    "market",
+    "junction",
+    "bridge",
+    "roundabout",
+    "underbridge",
+    "park",
+    "motor park",
+    "estate",
+    "phase 1",
+    "phase 2",
+}
 
 ResolutionConfidenceStatus = Literal["HIGH", "DISAMBIGUATE", "UNRESOLVED"]
 
@@ -104,7 +122,39 @@ def resolve_landmark_mention(
         <= 2500.0
     )
 
-    if s1 >= HIGH_CONFIDENCE_MIN and ((s1 - s2) >= MARGIN_MIN or same_hub):
+    q_norm = normalize_landmark_text(mention)
+    is_generic_ambiguous = (
+        q_norm in _GENERIC_AMBIGUOUS_QUERIES
+        and len(candidates) > 1
+        and candidates[1].final_score >= MEDIUM_CONFIDENCE_MIN
+        and not same_hub
+    )
+    if is_generic_ambiguous:
+        return SingleMentionResolution(
+            status="DISAMBIGUATE",
+            best=candidates[0],
+            candidates=candidates[:3],
+            explanation=f"Generic multi-corridor stop {mention!r}; asking commuter to choose.",
+        )
+
+    # Exact canonical name or exact alias match resolves directly unless a runner-up is ALSO
+    # an exact match at a distinct physical stop (> 2,500m away in a different zone).
+    distinct_exact_tie = (
+        len(candidates) > 1
+        and candidates[0].is_exact_match
+        and candidates[1].is_exact_match
+        and not same_hub
+        and haversine_distance_m(
+            candidates[0].lat,
+            candidates[0].lng,
+            candidates[1].lat,
+            candidates[1].lng,
+        )
+        > 2500.0
+    )
+    exact_clear_winner = candidates[0].is_exact_match and not distinct_exact_tie
+
+    if exact_clear_winner or (s1 >= HIGH_CONFIDENCE_MIN and ((s1 - s2) >= MARGIN_MIN or same_hub)):
         return SingleMentionResolution(
             status="HIGH",
             best=candidates[0],
